@@ -127,9 +127,10 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: 拉取镜像并重启服务
-        shell: powershell
+        shell: cmd
         run: |
-          .\scripts\deploy.ps1 -Tag "${{ github.sha }}"
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts\deploy.ps1 -Tag "${{ github.sha }}"
+          if errorlevel 1 exit /b 1
 
   notice:
     name: 部署提示
