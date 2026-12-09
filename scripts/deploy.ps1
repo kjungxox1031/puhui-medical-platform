@@ -15,7 +15,7 @@ param(
     [Parameter(Mandatory = $true)][string]$Tag,
     [string]$Registry = 'ghcr.io/kjungxox1031/puhui-medical-platform',
     [string]$ComposeFile = 'docker-compose.ci.yml',
-    [int]$WaitSeconds = 90,
+    [int]$WaitSeconds = 300,
     [switch]$SkipSmoke,
     [switch]$DryRun
 )
@@ -70,21 +70,35 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-Step "等待网关就绪（最长 ${WaitSeconds}s）"
+Step "等待服务就绪（最长 ${WaitSeconds}s，以启动日志与 Nacos 注册为准）"
+$services = @(
+    'puhui-service-gateway', 'puhui-service-user', 'puhui-service-hosp', 'puhui-service-cmn',
+    'puhui-service-msm', 'puhui-service-oss', 'puhui-service-order', 'puhui-service-task',
+    'puhui-service-statistics', 'puhui-hospital-side'
+)
 $deadline = (Get-Date).AddSeconds($WaitSeconds)
-$ready = $false
+$pending = @{}
 while ((Get-Date) -lt $deadline) {
-    $code = (& curl.exe -s -m 5 -o NUL -w "%{http_code}" 'http://localhost:8080/swagger-ui.html' | Out-String).Trim()
-    if ($code -eq '200') { $ready = $true; break }
-    Start-Sleep -Seconds 3
+    $pending = @{}
+    foreach ($n in $services) {
+        $logs = (docker logs --tail 400 $n 2>&1 | Out-String)
+        if ($logs -notmatch 'Started ') { $pending[$n] = '未打印 Started'; continue }
+        if ($n -ne 'puhui-hospital-side' -and $logs -notmatch 'register finished') {
+            $pending[$n] = '未完成 Nacos 注册'
+        }
+    }
+    if ($pending.Count -eq 0) { break }
+    Start-Sleep -Seconds 5
 }
 
-if (-not $ready) {
-    Write-Output '网关未在预期时间内就绪，输出最近日志：'
-    docker logs --tail 60 puhui-service-gateway 2>&1 | Out-String
+if ($pending.Count -gt 0) {
+    Write-Output '以下服务未在预期时间内就绪：'
+    $pending.GetEnumerator() | ForEach-Object { Write-Output ("  - {0}：{1}" -f $_.Key, $_.Value) }
+    foreach ($n in $pending.Keys) { docker logs --tail 40 $n 2>&1 | Out-String }
+    Write-Output '可回滚到上一个版本：powershell -File scripts\deploy.ps1 -Tag <上一个 sha>'
     exit 1
 }
-Step '网关已就绪'
+Step '全部服务已就绪（启动完成并完成注册）'
 
 if (-not $SkipSmoke) {
     Step '执行冒烟'
