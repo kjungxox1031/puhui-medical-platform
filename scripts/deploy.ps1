@@ -31,6 +31,9 @@ Step "目标版本: $Tag | 镜像前缀: $Registry"
 $compose = if (Get-Command docker-compose -ErrorAction SilentlyContinue) { 'docker-compose' } else { 'docker compose' }
 Step "Compose 命令: $compose"
 
+if (-not $env:COMPOSE_PROJECT_NAME) { $env:COMPOSE_PROJECT_NAME = 'puhui' }
+Step "Compose 项目名: $env:COMPOSE_PROJECT_NAME（与本地 docker-compose.yml 保持一致，避免容器名冲突）"
+
 $nets = @(docker network ls --format '{{.Name}}')
 if ($nets -notcontains 'puhui-net') {
     Step '创建 docker 网络 puhui-net'
