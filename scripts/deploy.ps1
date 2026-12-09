@@ -74,7 +74,7 @@ Step "等待网关就绪（最长 ${WaitSeconds}s）"
 $deadline = (Get-Date).AddSeconds($WaitSeconds)
 $ready = $false
 while ((Get-Date) -lt $deadline) {
-    $code = (& curl.exe -s -m 5 -o $null -w "%{http_code}" 'http://localhost:8080/swagger-ui.html' | Out-String).Trim()
+    $code = (& curl.exe -s -m 5 -o NUL -w "%{http_code}" 'http://localhost:8080/swagger-ui.html' | Out-String).Trim()
     if ($code -eq '200') { $ready = $true; break }
     Start-Sleep -Seconds 3
 }

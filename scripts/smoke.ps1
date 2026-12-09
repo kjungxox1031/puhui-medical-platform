@@ -51,7 +51,7 @@ function GetJson($path, $token) {
 }
 
 function Probe($url) {
-    $r = (& curl.exe -s -m 20 -o $null -w "%{http_code} %{size_download}" $url | Out-String).Trim()
+    $r = (& curl.exe -s -m 20 -o NUL -w "%{http_code} %{size_download}" $url | Out-String).Trim()
     $p = $r -split ' '
     return @{ Code = [int]$p[0]; Size = [int]$p[1] }
 }
