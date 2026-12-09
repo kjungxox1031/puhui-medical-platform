@@ -40,6 +40,33 @@ if ($nets -notcontains 'puhui-net') {
     docker network create puhui-net 2>&1 | Out-Null
 }
 
+Step '检查基础设施容器（MySQL/Redis/Mongo/RabbitMQ/Nacos）'
+$infra = @('puhui-mysql', 'puhui-redis', 'puhui-mongo', 'puhui-rabbitmq', 'puhui-nacos')
+$needStart = @()
+foreach ($n in $infra) {
+    $running = (docker inspect -f '{{.State.Running}}' $n 2>$null)
+    if ($running -ne 'true') {
+        if ((docker inspect -f '{{.Name}}' $n 2>$null)) { $needStart += $n }
+        else { Write-Output "缺少基础设施容器 $n，请先按 README 初始化基础设施"; exit 1 }
+    }
+}
+if ($needStart.Count -gt 0) {
+    Step "启动未运行的基础设施：$($needStart -join ', ')"
+    docker start $needStart 2>&1 | Out-String | Write-Output
+    $deadlineInfra = (Get-Date).AddSeconds(180)
+    do {
+        $stillDown = @($needStart | Where-Object { (docker inspect -f '{{.State.Running}}' $_) -ne 'true' })
+        if ($stillDown.Count -eq 0) { break }
+        Start-Sleep -Seconds 5
+    } while ((Get-Date) -lt $deadlineInfra)
+    if ($stillDown.Count -gt 0) {
+        Write-Output "基础设施启动失败：$($stillDown -join ', ')，已中止部署"
+        exit 1
+    }
+    Start-Sleep -Seconds 40
+    Step '基础设施已启动'
+}
+
 if ($env:GHCR_TOKEN) {
     Step '登录 GHCR'
     $env:GHCR_TOKEN | docker login ghcr.io -u $env:GITHUB_ACTOR --password-stdin
@@ -64,7 +91,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Step '重启服务'
-Invoke-Expression "$compose -f $ComposeFile up -d --remove-orphans"
+Invoke-Expression "$compose -f $ComposeFile up -d"
 if ($LASTEXITCODE -ne 0) {
     Write-Output '服务启动失败，可回滚到上一个版本：powershell -File scripts\deploy.ps1 -Tag <上一个 sha>'
     exit 1
