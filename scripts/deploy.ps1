@@ -54,9 +54,18 @@ if ($DryRun) {
 
 Step '拉取镜像'
 Invoke-Expression "$compose -f $ComposeFile pull"
+if ($LASTEXITCODE -ne 0) {
+    Write-Output '镜像拉取失败，已中止部署（现有容器未受影响）'
+    Write-Output '排查：确认已 docker login ghcr.io，或镜像 tag 是否存在'
+    exit 1
+}
 
 Step '重启服务'
 Invoke-Expression "$compose -f $ComposeFile up -d --remove-orphans"
+if ($LASTEXITCODE -ne 0) {
+    Write-Output '服务启动失败，可回滚到上一个版本：powershell -File scripts\deploy.ps1 -Tag <上一个 sha>'
+    exit 1
+}
 
 Step "等待网关就绪（最长 ${WaitSeconds}s）"
 $deadline = (Get-Date).AddSeconds($WaitSeconds)
