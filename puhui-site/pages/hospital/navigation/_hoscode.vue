@@ -399,8 +399,17 @@
       },
 
       openMap() {
-        const address = this.hospital.address || this.hospital.hosname || ''
-        const url = 'https://map.baidu.com/search/' + encodeURIComponent(address)
+        const hosname = this.hospital.hosname || ''
+        const address = this.hospital.address || ''
+        const lng = this.hospital.longitude
+        const lat = this.hospital.latitude
+        let url
+        if (lng && lat) {
+          url = 'https://map.baidu.com/search/' + encodeURIComponent(hosname || address) +
+            '/@' + lng + ',' + lat + ',17z'
+        } else {
+          url = 'https://map.baidu.com/search/' + encodeURIComponent((hosname + ' ' + address).trim())
+        }
         window.open(url, '_blank')
       },
 

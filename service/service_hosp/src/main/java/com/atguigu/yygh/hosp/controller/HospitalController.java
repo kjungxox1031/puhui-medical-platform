@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
  * @describe:
  */
 
-@Api(tags = "医院管理接口")
+@Api(tags = "运营后台-医院管理", description = "医院信息管理：分页查询、详情查看、新增修改、上下线状态切换与删除")
 @RestController
 @RequestMapping("/admin/hosp/hospital")
 public class HospitalController {
@@ -29,7 +29,7 @@ public class HospitalController {
     @Autowired
     private HospitalService hospitalService;
 
-    @ApiOperation(value = "获取分页列表")
+    @ApiOperation(value = "分页查询医院列表", notes = "支持按医院名称、医院编号、医院等级、省市区筛选；按创建时间倒序返回")
     @GetMapping("list/{page}/{limit}")
     public Result index(
             @ApiParam(name = "page", value = "当前页码", required = true)
@@ -41,7 +41,7 @@ public class HospitalController {
         return Result.ok(hospitalService.selectPage(page, limit, hospitalQueryVo));
     }
 
-    @ApiOperation(value = "更新上线状态")
+    @ApiOperation(value = "修改医院上线状态", notes = "0 未上线：患者端不可见；1 已上线：患者端可查询并预约")
     @GetMapping("updateStatus/{id}/{status}")
     public Result lock(
             @ApiParam(name = "id", value = "医院id", required = true)
@@ -52,7 +52,7 @@ public class HospitalController {
         return Result.ok();
     }
 
-    @ApiOperation(value = "修改医院基本信息")
+    @ApiOperation(value = "修改医院基本信息", notes = "更新医院名称、等级、地址、简介、预约规则等；医院编号 hoscode 由平台分配，不可修改")
     @PostMapping("update")
     public Result update(
             @ApiParam(name = "hospital", value = "医院信息", required = true)
@@ -61,7 +61,7 @@ public class HospitalController {
         return Result.ok();
     }
 
-    @ApiOperation(value = "获取医院详情")
+    @ApiOperation(value = "查询医院详情", notes = "返回医院基本信息与预约规则，用于编辑弹窗回显")
     @GetMapping("showHospDetail/{id}")
     public Result show(
             @ApiParam(name = "id", value = "医院id", required = true)

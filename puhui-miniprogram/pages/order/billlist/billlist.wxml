@@ -1,0 +1,35 @@
+<view class="page">
+  <view class="card" wx:for="{{list}}" wx:key="key" bindtap="openBill">
+    <view class="card-head">
+      <view class="head-icon">¥</view>
+      <text class="head-title">{{item.title}}</text>
+    </view>
+    <view class="rows">
+      <view class="row">
+        <text class="row-label">患者</text>
+        <text class="row-value">{{item.patient}}</text>
+      </view>
+      <view class="row">
+        <text class="row-label">就诊医院</text>
+        <text class="row-value">{{item.hospital}}</text>
+      </view>
+      <view class="row">
+        <text class="row-label">科室</text>
+        <text class="row-value">{{item.dept}}</text>
+      </view>
+      <view class="row">
+        <text class="row-label">医生</text>
+        <text class="row-value">{{item.doctor}}</text>
+      </view>
+      <view class="row">
+        <text class="row-label">开单日期</text>
+        <text class="row-value">{{item.dateText}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:if="{{!list.length}}">
+    <text class="empty-text">暂无门诊缴费订单</text>
+    <view class="btn-primary" bindtap="goPay">去门诊缴费</view>
+  </view>
+</view>

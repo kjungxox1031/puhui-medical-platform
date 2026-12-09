@@ -32,8 +32,8 @@ public class Swagger2Config {
                 .groupName("webApi")
                 .apiInfo(webApiInfo())
                 .select()
-                //过滤掉admin路径下的所有页面
-                .paths(Predicates.and(PathSelectors.regex("/P2P/.*")))
+                //只显示医院端接口：医院设置、医院信息、科室、排班、平台回调的订单接口
+                .paths(Predicates.and(PathSelectors.regex("/(hospitalSet|hospital|department|schedule|order)/.*")))
                 //过滤掉所有error或error.*页面
                 //.paths(Predicates.not(PathSelectors.regex("/error.*")))
                 .build();
@@ -43,10 +43,10 @@ public class Swagger2Config {
     private ApiInfo webApiInfo(){
 
         return new ApiInfoBuilder()
-                .title("网站-API文档")
-                .description("本文档描述了网站微服务接口定义")
+                .title("医院端-接口文档")
+                .description("本文档描述医院端模拟系统的接口，用于演示医院信息系统对接平台所需的上传医院、科室、排班数据")
                 .version("1.0")
-                .contact(new Contact("qy", "http://atguigu.com", "55317332@qq.com"))
+                .contact(new Contact("医院端-对接支持组", "http://atguigu.com", "55317332@qq.com"))
                 .build();
     }
 

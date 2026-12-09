@@ -30,17 +30,102 @@ export const constantRouterMap = [
     component: Layout,
     redirect: '/dashboard',
     name: 'Dashboard',
-    hidden: true,
+    meta: { title: '运营看板', icon: 'dashboard' },
     children: [{
       path: 'dashboard',
-      component: () => import('@/views/dashboard/index')
+      name: 'DashboardPage',
+      component: () => import('@/views/dashboard/index'),
+      meta: { title: '运营看板', icon: 'dashboard' }
+    }, {
+      path: 'dashboard/statistics',
+      name: 'OrderStatistics',
+      component: () => import('@/views/statistics/order/index'),
+      meta: { title: '预约统计' },
+      hidden: true
     }]
+  },
+  {
+    path: '/order',
+    component: Layout,
+    redirect: '/order/orderInfo/list',
+    name: 'OrderManage',
+    meta: { title: '预约挂号管理', icon: 'table' },
+    alwaysShow: true,
+    children: [
+      {
+        path: 'orderInfo/list',
+        name: '预约挂号列表',
+        component: () => import('@/views/order/orderInfo/list'),
+        meta: { title: '预约挂号列表' }
+      }
+    ]
+  },
+  {
+    path: '/doctor',
+    component: Layout,
+    redirect: '/doctor/list',
+    name: 'DoctorManage',
+    meta: { title: '医生管理', icon: 'table' },
+    alwaysShow: true,
+    children: [
+      {
+        path: 'list',
+        name: '医生列表',
+        component: () => import('@/views/hosp/doctor'),
+        meta: { title: '医生列表' }
+      }
+    ]
+  },
+  {
+    path: '/consultation',
+    component: Layout,
+    redirect: '/consultation/list',
+    name: 'ConsultationManage',
+    meta: { title: '在线问诊管理', icon: 'table' },
+    alwaysShow: true,
+    children: [
+      {
+        path: 'list',
+        name: '问诊记录列表',
+        component: () => import('@/views/consultation/list'),
+        meta: { title: '问诊记录列表' }
+      }
+    ]
+  },
+  {
+    path: '/user',
+    component: Layout,
+    redirect: '/user/userInfo/list',
+    name: 'UserManage',
+    meta: { title: '用户管理', icon: 'table' },
+    alwaysShow: true,
+    children: [
+      {
+        path: 'userInfo/list',
+        name: '用户列表',
+        component: () => import('@/views/user/userInfo/list'),
+        meta: { title: '用户列表', icon: 'table' }
+      },
+      {
+        path: 'userInfo/show/:id',
+        name: '用户查看',
+        component: () => import('@/views/user/userInfo/show'),
+        meta: { title: '用户查看' },
+        hidden: true
+      },
+      {
+        path: 'userInfo/authList',
+        name: '认证审批列表',
+        component: () => import('@/views/user/userInfo/authList'),
+        meta: { title: '认证审批列表', icon: 'table' }
+      }
+    ]
   },
   {
     path: '/hospSet',
     component: Layout,
     redirect: '/hospSet/list',
-    name: '医院设置管理',
+    name: 'HospSetManage',
     meta: { title: '医院设置管理', icon: 'example' },
     children: [
       {
@@ -94,8 +179,8 @@ export const constantRouterMap = [
     path: '/cmn',
     component: Layout,
     redirect: '/cmn/list',
-    name: '数据管理',
-    alwaysShow: true, // 总是显示
+    name: 'CmnManage',
+    alwaysShow: true,
     meta: { title: '数据管理', icon: 'example' },
     children: [
       {
@@ -113,202 +198,27 @@ export const constantRouterMap = [
     ]
   },
   {
-    path: '/user',
+    path: '/system',
     component: Layout,
-    redirect: '/user/userInfo/list',
-    name: 'userInfo',
-    meta: { title: '用户管理', icon: 'table' },
+    redirect: '/system/admin/list',
+    name: 'SystemManage',
     alwaysShow: true,
+    meta: { title: '系统管理', icon: 'user' },
     children: [
       {
-        path: 'userInfo/list',
-        name: '用户列表',
-        component: () => import('@/views/user/userInfo/list'),
-        meta: { title: '用户列表', icon: 'table' }
+        path: 'admin/list',
+        name: '管理员列表',
+        component: () => import('@/views/system/admin/list'),
+        meta: { title: '管理员列表', icon: 'user' }
       },
       {
-        path: 'userInfo/show/:id',
-        name: '用户查看',
-        component: () => import('@/views/user/userInfo/show'),
-        meta: { title: '用户查看' },
-        hidden: true
-      },
-      {
-        path: 'userInfo/authList',
-        name: '认证审批列表',
-        component: () => import('@/views/user/userInfo/authList'),
-        meta: { title: '认证审批列表', icon: 'table' }
+        path: 'role/list',
+        name: '角色管理',
+        component: () => import('@/views/system/role/list'),
+        meta: { title: '角色管理', icon: 'tree' }
       }
     ]
   },
-  {
-    path: '/doctor',
-    component: Layout,
-    redirect: '/doctor/list',
-    name: 'DoctorManage',
-    meta: { title: '医生管理', icon: 'table' },
-    alwaysShow: true,
-    children: [
-      {
-        path: 'list',
-        name: '医生列表',
-        component: () => import('@/views/hosp/doctor'),
-        meta: { title: '医生列表' }
-      }
-    ]
-  },
-  {
-    path: '/order',
-    component: Layout,
-    redirect: '/order/orderInfo/list',
-    name: 'BasesInfo',
-    meta: { title: '预约挂号管理', icon: 'table' },
-    alwaysShow: true,
-    children: [
-      {
-        path: 'orderInfo/list',
-        name: '预约挂号列表',
-        component: () => import('@/views/order/orderInfo/list'),
-        meta: { title: '预约挂号列表' }
-      }
-    ]
-  },
-  {
-    path: '/consultation',
-    component: Layout,
-    redirect: '/consultation/list',
-    name: 'ConsultationManage',
-    meta: { title: '在线问诊管理', icon: 'table' },
-    alwaysShow: true,
-    children: [
-      {
-        path: 'list',
-        name: '问诊记录列表',
-        component: () => import('@/views/consultation/list'),
-        meta: { title: '问诊记录列表' }
-      }
-    ]
-  },
-  {
-    path: '/statistics',
-    component: Layout,
-    redirect: '/statistics/order/index',
-    name: 'BasesInfo',
-    meta: { title: '统计管理', icon: 'table' },
-    alwaysShow: true,
-    children: [
-      {
-        path: 'order/index',
-        name: '预约统计',
-        component: () => import('@/views/statistics/order/index'),
-        meta: { title: '预约统计' }
-      }
-    ]
-  },
-  {
-    path: '/example',
-    component: Layout,
-    redirect: '/example/table',
-    name: 'Example',
-    meta: { title: 'Example', icon: 'example' },
-    children: [
-      {
-        path: 'table',
-        name: 'Table',
-        component: () => import('@/views/table/index'),
-        meta: { title: 'Table', icon: 'table' }
-      },
-      {
-        path: 'tree',
-        name: 'Tree',
-        component: () => import('@/views/tree/index'),
-        meta: { title: 'Tree', icon: 'tree' }
-      }
-    ]
-  },
-
-  {
-    path: '/form',
-    component: Layout,
-    children: [
-      {
-        path: 'index',
-        name: 'Form',
-        component: () => import('@/views/form/index'),
-        meta: { title: 'Form', icon: 'form' }
-      }
-    ]
-  },
-
-  {
-    path: '/nested',
-    component: Layout,
-    redirect: '/nested/menu1',
-    name: 'Nested',
-    meta: {
-      title: 'Nested',
-      icon: 'nested'
-    },
-    children: [
-      {
-        path: 'menu1',
-        component: () => import('@/views/nested/menu1/index'), // Parent router-view
-        name: 'Menu1',
-        meta: { title: 'Menu1' },
-        children: [
-          {
-            path: 'menu1-1',
-            component: () => import('@/views/nested/menu1/menu1-1'),
-            name: 'Menu1-1',
-            meta: { title: 'Menu1-1' }
-          },
-          {
-            path: 'menu1-2',
-            component: () => import('@/views/nested/menu1/menu1-2'),
-            name: 'Menu1-2',
-            meta: { title: 'Menu1-2' },
-            children: [
-              {
-                path: 'menu1-2-1',
-                component: () => import('@/views/nested/menu1/menu1-2/menu1-2-1'),
-                name: 'Menu1-2-1',
-                meta: { title: 'Menu1-2-1' }
-              },
-              {
-                path: 'menu1-2-2',
-                component: () => import('@/views/nested/menu1/menu1-2/menu1-2-2'),
-                name: 'Menu1-2-2',
-                meta: { title: 'Menu1-2-2' }
-              }
-            ]
-          },
-          {
-            path: 'menu1-3',
-            component: () => import('@/views/nested/menu1/menu1-3'),
-            name: 'Menu1-3',
-            meta: { title: 'Menu1-3' }
-          }
-        ]
-      },
-      {
-        path: 'menu2',
-        component: () => import('@/views/nested/menu2/index'),
-        meta: { title: 'menu2' }
-      }
-    ]
-  },
-
-  {
-    path: 'external-link',
-    component: Layout,
-    children: [
-      {
-        path: 'https://panjiachen.github.io/vue-element-admin-site/#/',
-        meta: { title: 'External Link', icon: 'link' }
-      }
-    ]
-  },
-
   { path: '*', redirect: '/404', hidden: true }
 ]
 

@@ -9,6 +9,8 @@ import com.atguigu.yygh.model.user.UserInfo;
 import com.atguigu.yygh.user.service.UserInfoService;
 import com.atguigu.yygh.user.utils.ConstantPropertiesUtil;
 import com.atguigu.yygh.user.utils.HttpClientUtils;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +31,7 @@ import java.util.Map;
  * @create : 2021-04-12 - 0:15
  * @describe:
  */
+@Api(tags = "用户端-微信扫码登录", description = "微信扫码登录：生成登录二维码参数、接收微信授权回调并签发登录令牌")
 @Controller
 @RequestMapping("/api/ucenter/wx")
 @Slf4j
@@ -42,6 +45,7 @@ public class WeixinApiController {
     /**
      * 获取微信登录参数，返回生成登录二维码需要的参数
      */
+    @ApiOperation(value = "获取微信登录参数", notes = "返回 appid、redirectUri、scope、state，前端据此生成微信扫码登录二维码；state 用于防重放，回调时原样带回")
     @GetMapping("getLoginParam")
     @ResponseBody
     public Result genQrConnect(HttpSession session) throws UnsupportedEncodingException {
@@ -57,6 +61,8 @@ public class WeixinApiController {
     /**
      * 微信扫码登录后回调方法
      */
+    @ApiOperation(value = "微信扫码登录回调", notes = "由微信授权服务器重定向调用，接收 code 与 state；平台用 code 换取 access_token 与 openid，" +
+            "首次登录自动建档，最终跳转到前端登录成功页面；code/state 缺失时抛出非法回调异常")
     @RequestMapping("callback")
     public String callback(String code, String state) {
         //获取授权临时票据

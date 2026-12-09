@@ -1,0 +1,177 @@
+page {
+  background: #f4f7f9;
+  padding-bottom: 40rpx;
+}
+
+.container {
+  padding: 24rpx;
+}
+
+.head-card {
+  background: linear-gradient(135deg, #0f766e, #0d9488);
+  color: #fff;
+  padding: 26rpx;
+  border-radius: 18rpx;
+  margin-bottom: 20rpx;
+}
+
+.head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.head-title {
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.head-sub {
+  font-size: 23rpx;
+  opacity: 0.92;
+  margin-top: 10rpx;
+}
+
+.tag-btn {
+  font-size: 22rpx;
+  color: #0f766e;
+  background: #f0fdfa;
+  border: 1rpx solid #99f6e4;
+  padding: 6rpx 16rpx;
+  border-radius: 24rpx;
+}
+
+.patient-card {
+  position: relative;
+  background: #fff;
+  border-radius: 18rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+  border: 2rpx solid #e2e8f0;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.04);
+}
+
+.patient-card.selected {
+  border-color: #0d9488;
+  background: #f0fdfa;
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+}
+
+.card-avatar {
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 50%;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 34rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 18rpx;
+  flex-shrink: 0;
+}
+
+.card-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.card-name-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.card-name {
+  font-size: 29rpx;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.card-badge {
+  font-size: 20rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 18rpx;
+}
+
+.card-default {
+  font-size: 20rpx;
+  color: #0f766e;
+  border: 1rpx solid #99f6e4;
+  padding: 2rpx 12rpx;
+  border-radius: 18rpx;
+}
+
+.b-ok {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.b-none {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.card-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12rpx;
+}
+
+.card-label {
+  font-size: 23rpx;
+  color: #94a3b8;
+}
+
+.card-value {
+  font-size: 23rpx;
+  color: #1e293b;
+  max-width: 65%;
+  text-align: right;
+}
+
+.card-arrow {
+  font-size: 32rpx;
+  color: #cbd5e1;
+  align-self: center;
+  margin-left: 12rpx;
+}
+
+.add-btn {
+  text-align: center;
+  font-size: 26rpx;
+  color: #fff;
+  background: #0d9488;
+  border-radius: 12rpx;
+  padding: 22rpx 0;
+  margin-top: 8rpx;
+}
+
+.empty-tip {
+  text-align: center;
+  color: #94a3b8;
+  font-size: 25rpx;
+  padding: 30rpx 0;
+}
+
+.tips {
+  margin-top: 24rpx;
+  padding: 0 8rpx;
+}
+
+.tips-title {
+  font-size: 24rpx;
+  color: #f59e0b;
+  font-weight: 700;
+}
+
+.tips-text {
+  font-size: 22rpx;
+  color: #94a3b8;
+  line-height: 1.8;
+}

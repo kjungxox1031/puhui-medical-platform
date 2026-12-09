@@ -1,0 +1,60 @@
+<view class="page" wx:if="{{view}}">
+  <view class="status-head status-{{view.statusType}}">
+    <view class="status-row">
+      <view class="status-icon">{{view.statusType === 'canceled' ? '✕' : (view.statusType === 'unpaid' ? '!' : '✓')}}</view>
+      <text class="status-text">{{view.statusText}}</text>
+    </view>
+    <text class="status-sub">{{view.statusSub}}</text>
+  </view>
+
+  <view class="ticket">
+    <view class="ticket-head">
+      <text class="ticket-hospital">{{view.hospital}}</text>
+      <text class="ticket-arrow">›</text>
+    </view>
+    <view class="ticket-main">
+      <view class="no-box {{view.statusType === 'success' ? 'no-box-on' : ''}}">
+        <text class="no-num">{{view.dayNum}}</text>
+        <text class="no-label">诊号</text>
+      </view>
+      <view class="ticket-mid">
+        <text class="ticket-date">{{view.dateText}}</text>
+        <text class="ticket-time">{{view.timeRange}}</text>
+      </view>
+      <view class="ticket-doctor">
+        <text class="doctor-name">{{view.doctor}}</text>
+        <text class="doctor-dept">{{view.dept}}</text>
+      </view>
+    </view>
+    <view class="ticket-dash"></view>
+    <view class="ticket-patient" bindtap="openCard">
+      <view class="patient-avatar">{{patientView.avatarChar}}</view>
+      <view class="patient-info">
+        <text class="patient-name">{{patientView.name}}</text>
+        <text class="patient-meta">{{patientView.metaText}}{{patientView.metaText && patientView.maskedPhone ? '  ' : ''}}{{patientView.maskedPhone}}</text>
+      </view>
+      <view class="patient-qr">
+        <view class="qr-corner tl"></view>
+        <view class="qr-corner tr"></view>
+        <view class="qr-corner bl"></view>
+        <view class="qr-block b1"></view>
+        <view class="qr-block b2"></view>
+      </view>
+      <text class="patient-arrow">›</text>
+    </view>
+  </view>
+
+  <view class="info-card">
+    <text class="info-title">预约信息</text>
+    <view class="info-row" wx:for="{{view.infoRows}}" wx:key="label">
+      <text class="info-label">{{item.label}}</text>
+      <text class="info-value {{item.link ? 'info-link' : ''}}">{{item.value}}</text>
+    </view>
+  </view>
+
+  <view class="foot">
+    <view class="btn-ghost" wx:if="{{view.statusType === 'unpaid'}}" catchtap="cancelOrder">取消预约</view>
+    <view class="btn-main" wx:if="{{view.statusType === 'unpaid'}}" catchtap="goPay">去支付</view>
+    <view class="btn-main" wx:else catchtap="reorder">再次预约</view>
+  </view>
+</view>

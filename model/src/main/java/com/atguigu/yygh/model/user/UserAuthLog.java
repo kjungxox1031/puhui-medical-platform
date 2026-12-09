@@ -15,7 +15,7 @@ import lombok.Data;
  * @author qy
  */
 @Data
-@ApiModel(description = "UserAuthLog")
+@ApiModel(description = "实名认证审核流水")
 @TableName("user_auth_log")
 public class UserAuthLog extends BaseEntity {
 

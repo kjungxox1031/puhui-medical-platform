@@ -17,4 +17,6 @@ public interface DoctorRepository extends MongoRepository<Doctor, String> {
     Doctor getDoctorByHoscodeAndDepcodeAndDocname(String hoscode, String depcode, String docname);
 
     List<Doctor> findDoctorByHoscodeAndDepcode(String hoscode, String depcode);
+
+    List<Doctor> findDoctorByHoscode(String hoscode);
 }

@@ -3,9 +3,7 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.atguigu.yygh.order.mapper.OrderInfoMapper">
 
-    <select id="selectOrderCount" resultType="com.atguigu.yygh.vo.order.OrderCountVo">
-        select reserve_date as reserveDate, count(reserve_date) as count
-        from order_info
+    <sql id="orderCountWhere">
         <where>
             <if test="vo.hosname != null and vo.hosname != ''">
                 and hosname like CONCAT('%',#{vo.hosname},'%')
@@ -18,7 +16,38 @@
             </if>
             and is_deleted = 0
         </where>
-        group by reserve_date
-        order by reserve_date
+    </sql>
+
+    <select id="selectOrderCount" resultType="com.atguigu.yygh.vo.order.OrderCountVo">
+        <choose>
+            <when test='vo.dimension == "hos"'>
+                select hosname as reserveDate, count(*) as count
+                from order_info
+                <include refid="orderCountWhere"/>
+                group by hosname
+                order by count desc
+            </when>
+            <when test='vo.dimension == "dep"'>
+                select depname as reserveDate, count(*) as count
+                from order_info
+                <include refid="orderCountWhere"/>
+                group by depname
+                order by count desc
+            </when>
+            <when test='vo.dimension == "title"'>
+                select title as reserveDate, count(*) as count
+                from order_info
+                <include refid="orderCountWhere"/>
+                group by title
+                order by count desc
+            </when>
+            <otherwise>
+                select reserve_date as reserveDate, count(reserve_date) as count
+                from order_info
+                <include refid="orderCountWhere"/>
+                group by reserve_date
+                order by reserve_date
+            </otherwise>
+        </choose>
     </select>
 </mapper>

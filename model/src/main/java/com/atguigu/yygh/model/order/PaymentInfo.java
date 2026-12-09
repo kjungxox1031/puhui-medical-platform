@@ -18,7 +18,7 @@ import java.util.Date;
  * @author qy
  */
 @Data
-@ApiModel(description = "PaymentInfo")
+@ApiModel(description = "支付记录")
 @TableName("payment_info")
 public class PaymentInfo extends BaseEntity {
 	
@@ -61,4 +61,3 @@ public class PaymentInfo extends BaseEntity {
 	private String callbackContent;
 
 }
-

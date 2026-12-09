@@ -37,8 +37,7 @@
             v-for="item in statusList"
             :key="item.status"
             :label="item.comment"
-            :value="item.status">
-          </el-option>
+            :value="item.status"/>
         </el-select>
       </el-form-item>
       <el-button type="primary" icon="el-icon-search" @click="fetchData()">查询</el-button>
@@ -75,8 +74,11 @@
       <el-table-column prop="createTime" label="创建时间" width="156"/>
       <el-table-column label="操作" width="100" align="center">
         <template slot-scope="scope">
-          <el-button type="primary" size="mini" icon="el-icon-view"
-                     @click="handleDetail(scope.row)">详情</el-button>
+          <el-button
+            type="primary"
+            size="mini"
+            icon="el-icon-view"
+            @click="handleDetail(scope.row)">详情</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -92,7 +94,7 @@
       @size-change="changeSize"
     />
     <!-- 预约挂号详情弹窗 -->
-    <el-dialog title="预约挂号详情" :visible.sync="detailVisible" width="720px">
+    <el-dialog :visible.sync="detailVisible" title="预约挂号详情" width="720px">
       <div class="detail-row"><span class="detail-label">预约单号：</span>{{ detail.outTradeNo }}</div>
       <div class="detail-row"><span class="detail-label">医院科室：</span>{{ detail.hosname }} / {{ detail.depname }}</div>
       <div class="detail-row"><span class="detail-label">医生职称：</span>{{ detail.title }}</div>
@@ -100,7 +102,15 @@
         <span class="detail-label">就诊时间：</span>{{ detail.reserveDate }}
         {{ detail.reserveTime === 0 ? '上午' : '下午' }}
       </div>
-      <div class="detail-row"><span class="detail-label">就诊人：</span>{{ detail.patientName }}（{{ detail.patientPhone }}）</div>
+      <div class="detail-row">
+        <span class="detail-label">就诊人：</span>{{ detail.patientName }}（{{ phoneVisible ? detail.patientPhone : maskPhone(detail.patientPhone) }}）
+        <el-button
+          v-if="detail.patientPhone"
+          type="text"
+          size="mini"
+          class="phone-toggle"
+          @click="togglePhone(detail)">{{ phoneVisible ? '隐藏号码' : '显示完整号码' }}</el-button>
+      </div>
       <div class="detail-row"><span class="detail-label">预约号序：</span>{{ detail.number }}</div>
       <div class="detail-row"><span class="detail-label">取号时间：</span>{{ detail.fetchTime || '-' }}</div>
       <div class="detail-row"><span class="detail-label">取号地点：</span>{{ detail.fetchAddress || '-' }}</div>
@@ -118,68 +128,90 @@
   </div>
 </template>
 <script>
-  import orderInfoApi from '@/api/orderInfo'
+import orderInfoApi from '@/api/orderInfo'
+import { maskPhone } from '@/utils'
 
-  export default {
-    data() {
-      return {
-        listLoading: true, // 数据是否正在加载
-        list: null, // banner列表
-        total: 0, // 数据库中的总记录数
-        page: 1, // 默认页码
-        limit: 10, // 每页记录数
-        searchObj: {}, // 查询表单对象
-        statusList: [], // 预约状态字典
-        detailVisible: false, // 详情弹窗是否显示
-        detail: {} // 当前预约挂号详情
+export default {
+  data() {
+    return {
+      listLoading: true, // 数据是否正在加载
+      list: null, // banner列表
+      total: 0, // 数据库中的总记录数
+      page: 1, // 默认页码
+      limit: 10, // 每页记录数
+      searchObj: {}, // 查询表单对象
+      statusList: [], // 预约状态字典
+      detailVisible: false, // 详情弹窗是否显示
+      detail: {}, // 当前预约挂号详情
+      phoneVisible: false // 是否显示完整手机号
+    }
+  },
+  // 生命周期函数：内存准备完毕，页面尚未渲染
+  created() {
+    this.fetchData()
+    this.getStatusList()
+  },
+  methods: {
+    maskPhone,
+
+    togglePhone(row) {
+      this.phoneVisible = !this.phoneVisible
+      if (!this.phoneVisible || !row || !row.patientPhone) {
+        return
       }
+      this.$message({
+        message: '已显示完整手机号，该查看操作已记录',
+        type: 'warning',
+        duration: 2000
+      })
+      console.info('[audit] patient-phone-reveal', {
+        operator: (this.$store && this.$store.getters && this.$store.getters.name) || 'unknown',
+        target: row.patientName,
+        outTradeNo: row.outTradeNo,
+        time: new Date().toISOString()
+      })
     },
-    // 生命周期函数：内存准备完毕，页面尚未渲染
-    created() {
+    // 当页码发生改变的时候
+    changeSize(size) {
+      console.log(size)
+      this.limit = size
+      this.fetchData(1)
+    },
+    // 加载banner列表数据
+    fetchData(page = 1) {
+      console.log('翻页。。。' + page)
+      // 异步获取远程数据（ajax）
+      this.page = page
+      orderInfoApi.getPageList(this.page, this.limit, this.searchObj).then(
+        response => {
+          this.list = response.data.records
+          this.total = response.data.total
+          // 数据加载并绑定成功
+          this.listLoading = false
+        }
+      )
+    },
+    getStatusList() {
+      orderInfoApi.getStatusList().then(response => {
+        this.statusList = response.data
+      })
+    },
+    // 预约挂号详情
+    handleDetail(row) {
+      orderInfoApi.getOrderInfo(row.id).then(response => {
+        this.detail = response.data || {}
+        this.phoneVisible = false
+        this.detailVisible = true
+      })
+    },
+    // 重置查询表单
+    resetData() {
+      console.log('重置查询表单')
+      this.searchObj = {}
       this.fetchData()
-      this.getStatusList()
-    },
-    methods: {
-      // 当页码发生改变的时候
-      changeSize(size) {
-        console.log(size)
-        this.limit = size
-        this.fetchData(1)
-      },
-      // 加载banner列表数据
-      fetchData(page = 1) {
-        console.log('翻页。。。' + page)
-        // 异步获取远程数据（ajax）
-        this.page = page
-        orderInfoApi.getPageList(this.page, this.limit, this.searchObj).then(
-          response => {
-            this.list = response.data.records
-            this.total = response.data.total
-            // 数据加载并绑定成功
-            this.listLoading = false
-          }
-        )
-      },
-      getStatusList() {
-        orderInfoApi.getStatusList().then(response => {
-          this.statusList = response.data
-        })
-      },
-      // 预约挂号详情
-      handleDetail(row) {
-        orderInfoApi.getOrderInfo(row.id).then(response => {
-          this.detail = response.data || {}
-          this.detailVisible = true
-        })
-      },
-      // 重置查询表单
-      resetData() {
-        console.log('重置查询表单')
-        this.searchObj = {}
-        this.fetchData()
-      }
     }
   }
+}
 </script>
 <style scoped>
 .detail-row {
@@ -190,5 +222,10 @@
   display: inline-block;
   width: 90px;
   color: #909399;
+}
+.phone-toggle {
+  margin-left: 8px;
+  padding: 0;
+  font-size: 12px;
 }
 </style>

@@ -5,7 +5,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 @Data
-@ApiModel(description = "ConsultationQueryVo")
+@ApiModel(description = "问诊查询条件")
 public class ConsultationQueryVo {
 
     @ApiModelProperty(value = "问诊单号")

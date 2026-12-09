@@ -1,9 +1,6 @@
-# PLUGINS
+# plugins
 
-This directory contains your Javascript plugins that you want to run before instantiating the root vue.js application.
+Nuxt 插件目录，在根 Vue 实例创建前执行。
 
-More information about the usage of this directory in the documentation:
-https://nuxtjs.org/guide/plugins
-
-**This directory is not required, you can delete it if you don't want to use it.**
-
+当前仅 `myPlugin.js`，在 `nuxt.config.js` 中以 `{ src: '~/plugins/myPlugin.js', ssr: false }` 注册，
+仅客户端运行（本工程 `ssr: false`，全部为纯 SPA 运行）。

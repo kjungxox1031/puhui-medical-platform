@@ -7,7 +7,7 @@ import lombok.Data;
 import java.util.Date;
 
 @Data
-@ApiModel(description = "Order")
+@ApiModel(description = "预约订单查询条件")
 public class OrderQueryVo {
 
 
@@ -37,4 +37,3 @@ public class OrderQueryVo {
 	private String createTimeEnd;
 
 }
-

@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 import java.util.Date;
 
 @Data
-@ApiModel(description = "Schedule")
+@ApiModel(description = "下单用排班信息")
 public class ScheduleOrderVo {
 
 	@ApiModelProperty(value = "医院编号")
@@ -54,4 +54,3 @@ public class ScheduleOrderVo {
 	@ApiModelProperty(value = "当天停止挂号时间")
 	private Date stopTime;
 }
-

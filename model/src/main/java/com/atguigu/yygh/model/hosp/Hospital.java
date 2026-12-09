@@ -19,7 +19,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
  * @author qy
  */
 @Data
-@ApiModel(description = "Hospital")
+@ApiModel(description = "医院信息")
 @Document("Hospital")
 public class Hospital extends BaseMongoEntity {
 	

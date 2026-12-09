@@ -4,17 +4,16 @@
     <breadcrumb />
     <el-dropdown class="avatar-container" trigger="click">
       <div class="avatar-wrapper">
-        <img :src="avatar+'?imageView2/1/w/80/h/80'" class="user-avatar">
+        <img :src="avatarUrl" class="user-avatar" @error="onAvatarError">
+        <div class="user-meta">
+          <span class="user-name">{{ identity.displayName }}</span>
+          <el-tag :type="identity.tagType" size="mini" effect="plain" class="user-role">{{ identity.roleName }}</el-tag>
+        </div>
         <i class="el-icon-caret-bottom"/>
       </div>
       <el-dropdown-menu slot="dropdown" class="user-dropdown">
-        <router-link class="inlineBlock" to="/">
-          <el-dropdown-item>
-            Home
-          </el-dropdown-item>
-        </router-link>
-        <el-dropdown-item divided>
-          <span style="display:block;" @click="logout">LogOut</span>
+        <el-dropdown-item>
+          <span style="display:block;" @click="logout">退出登录</span>
         </el-dropdown-item>
       </el-dropdown-menu>
     </el-dropdown>
@@ -25,19 +24,41 @@
 import { mapGetters } from 'vuex'
 import Breadcrumb from '@/components/Breadcrumb'
 import Hamburger from '@/components/Hamburger'
+import defaultAvatar from '@/assets/default-avatar.svg'
+import { getLoginIdentity } from '@/api/systemAdmin'
 
 export default {
   components: {
     Breadcrumb,
     Hamburger
   },
+  data() {
+    return {
+      defaultAvatar,
+      avatarError: false
+    }
+  },
   computed: {
     ...mapGetters([
       'sidebar',
-      'avatar'
-    ])
+      'avatar',
+      'name',
+      'roles'
+    ]),
+    identity() {
+      return getLoginIdentity(this.name, this.roles)
+    },
+    avatarUrl() {
+      if (this.avatarError || !this.avatar) {
+        return this.defaultAvatar
+      }
+      return this.avatar + '?imageView2/1/w/80/h/80'
+    }
   },
   methods: {
+    onAvatarError() {
+      this.avatarError = true
+    },
     toggleSideBar() {
       this.$store.dispatch('ToggleSideBar')
     },
@@ -77,19 +98,48 @@ export default {
       margin-top: 5px;
       position: relative;
       line-height: initial;
+      display: flex;
+      align-items: center;
+      padding-right: 16px;
       .user-avatar {
         width: 40px;
         height: 40px;
         border-radius: 10px;
+        flex-shrink: 0;
+      }
+      .user-meta {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        margin-left: 10px;
+        max-width: 140px;
+        .user-name {
+          font-size: 13px;
+          color: #303133;
+          line-height: 18px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .user-role {
+          align-self: flex-start;
+          height: 18px;
+          line-height: 16px;
+          padding: 0 6px;
+          margin-top: 2px;
+          font-size: 12px;
+        }
       }
       .el-icon-caret-bottom {
         position: absolute;
-        right: -20px;
-        top: 25px;
+        right: 0;
+        top: 22px;
         font-size: 12px;
       }
     }
   }
+  .user-dropdown {
+    min-width: 120px;
+  }
 }
 </style>
-

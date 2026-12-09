@@ -45,9 +45,9 @@ public class MsmServiceImpl implements MsmService {
         //手机号
         request.putQueryParameter("PhoneNumbers", phone);
         //签名名称
-        request.putQueryParameter("SignName", "传智播客");
+        request.putQueryParameter("SignName", ConstantPropertiesUtils.SIGN_NAME);
         //模板code
-        request.putQueryParameter("TemplateCode", "362314");
+        request.putQueryParameter("TemplateCode", ConstantPropertiesUtils.TEMPLATE_CODE);
         //验证码  使用json格式   {"code":"123456"}
         Map<String,Object> param = new HashMap();
         param.put("code",code);

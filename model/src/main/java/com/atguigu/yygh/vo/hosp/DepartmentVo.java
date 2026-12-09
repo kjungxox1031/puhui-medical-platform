@@ -9,7 +9,7 @@ import lombok.Data;
 import java.util.List;
 
 @Data
-@ApiModel(description = "Department")
+@ApiModel(description = "科室信息")
 public class DepartmentVo {
 
 	@ApiModelProperty(value = "科室编号")

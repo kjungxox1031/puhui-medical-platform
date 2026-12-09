@@ -1,0 +1,24 @@
+name: puhui-frontend
+
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: puhui-nginx
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+    networks:
+      - puhui-net
+    ports:
+      - "8090:8090"
+      - "8091:8091"
+      - "8092:8092"
+      - "8093:8093"
+    volumes:
+      - D:/puhui/deploy/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - D:/puhui/puhui-site/dist:/usr/share/nginx/html/site:ro
+      - D:/puhui/platform-side/dist:/usr/share/nginx/html/admin:ro
+
+networks:
+  puhui-net:
+    external: true

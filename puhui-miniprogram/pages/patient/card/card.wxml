@@ -1,0 +1,78 @@
+<view class="page">
+  <view class="qr-card">
+    <view class="qr-entry" bindtap="openQr">
+      <text class="qr-entry-icon">▣</text>
+      <text class="qr-entry-text">出示就诊码</text>
+    </view>
+    <text class="qr-no">登记号：{{card.cardNo}}</text>
+  </view>
+
+  <view class="info-card">
+    <view class="info-head">
+      <view class="info-title-wrap">
+        <text class="info-title">就诊卡信息</text>
+        <text class="info-badge {{card.verified ? 'b-ok' : 'b-none'}}">{{card.verified ? '已实名' : '未实名'}}</text>
+      </view>
+      <text class="info-default" wx:if="{{isDefault}}">默认就诊卡</text>
+    </view>
+
+    <view class="info-row">
+      <text class="info-label">姓名</text>
+      <text class="info-value">{{card.name}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">证件类型</text>
+      <text class="info-value">{{card.idType}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">证件号码</text>
+      <text class="info-value">{{maskedIdCard || '未填写'}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">出生日期</text>
+      <text class="info-value">{{card.birthday || '未填写'}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">民族</text>
+      <text class="info-value">{{card.nation || '未填写'}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">关系</text>
+      <text class="info-value">{{card.relation || '未填写'}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">联系电话</text>
+      <text class="info-value">{{card.phone || '未填写'}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">职业</text>
+      <text class="info-value">{{card.occupation || '未填写'}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">联系地址</text>
+      <text class="info-value">{{card.region || '未填写'}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">详细地址</text>
+      <text class="info-value">{{card.address || '未填写'}}</text>
+    </view>
+    <view class="info-row last">
+      <text class="info-label">工作单位</text>
+      <text class="info-value">{{card.company || '未填写'}}</text>
+    </view>
+  </view>
+
+  <view class="action-bar">
+    <view class="btn-unbind" bindtap="unbind">解除绑定</view>
+    <view class="btn-edit" bindtap="goEdit">修改资料</view>
+  </view>
+
+  <view class="qr-mask" wx:if="{{showQr}}" catchtap="closeQr">
+    <view class="qr-panel" catchtap="noop">
+      <text class="qr-panel-title">{{card.name}} · 就诊码</text>
+      <canvas type="2d" id="cardQr" class="qr-canvas"></canvas>
+      <text class="qr-no">登记号：{{card.cardNo}}</text>
+      <text class="qr-panel-close" catchtap="closeQr">关闭</text>
+    </view>
+  </view>
+</view>

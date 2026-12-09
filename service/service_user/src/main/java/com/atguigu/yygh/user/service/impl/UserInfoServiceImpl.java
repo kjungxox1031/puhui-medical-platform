@@ -167,6 +167,7 @@ public class UserInfoServiceImpl extends
         if (!StringUtils.isEmpty(createTimeEnd)) {
             wrapper.le("create_time", createTimeEnd);
         }
+        wrapper.orderByDesc("create_time", "id");
         //调用mapper的方法
         IPage<UserInfo> pages = baseMapper.selectPage(pageParam, wrapper);
         //编号变成对应值封装

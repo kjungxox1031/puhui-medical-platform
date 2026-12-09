@@ -1,0 +1,104 @@
+<view class="page">
+  <view class="search-bar">
+    <text class="search-icon">⌕</text>
+    <input class="search-input" value="{{keyword}}" bindinput="onKeyword" confirm-type="search" placeholder="请输入医生,科室或者常见问题" placeholder-class="search-ph" />
+    <text class="search-clear" wx:if="{{keyword}}" bindtap="clearKeyword">✕</text>
+  </view>
+
+  <view class="filter-bar">
+    <view class="filter-item {{panel === 'dept' ? 'filter-active' : ''}}" data-panel="dept" bindtap="togglePanel">
+      <text class="filter-text">{{deptLabel}}</text>
+      <text class="filter-arrow {{panel === 'dept' ? 'arrow-up' : ''}}">▾</text>
+    </view>
+    <view class="filter-item {{panel === 'type' ? 'filter-active' : ''}}" data-panel="type" bindtap="togglePanel">
+      <text class="filter-text">{{activeType}}</text>
+      <text class="filter-arrow {{panel === 'type' ? 'arrow-up' : ''}}">▾</text>
+    </view>
+    <view class="filter-item {{panel === 'title' ? 'filter-active' : ''}}" data-panel="title" bindtap="togglePanel">
+      <text class="filter-text">{{activeTitle}}</text>
+      <text class="filter-arrow {{panel === 'title' ? 'arrow-up' : ''}}">▾</text>
+    </view>
+    <view class="filter-item {{panel === 'sort' ? 'filter-active' : ''}}" data-panel="sort" bindtap="togglePanel">
+      <text class="filter-text">{{activeSort}}</text>
+      <text class="filter-arrow {{panel === 'sort' ? 'arrow-up' : ''}}">▾</text>
+    </view>
+  </view>
+
+  <view class="panel-mask" wx:if="{{panel}}" bindtap="closePanel"></view>
+
+  <view class="dept-panel" wx:if="{{panel === 'dept'}}">
+    <scroll-view class="big-list" scroll-y>
+      <view class="big-item {{!activeBig && !selectedDept ? 'big-active' : ''}}" data-big="" bindtap="selectBig">全部科室</view>
+      <view class="big-item {{activeBig === item.bigname ? 'big-active' : ''}}" wx:for="{{groups}}" wx:key="bigname" data-big="{{item.bigname}}" bindtap="selectBig">{{item.bigname}}</view>
+    </scroll-view>
+    <scroll-view class="sub-list" scroll-y>
+      <view class="sub-item {{!selectedDept ? 'sub-active' : ''}}" data-dept="" data-code="" bindtap="selectDept">
+        <text>全部</text>
+        <text class="sub-check" wx:if="{{!selectedDept}}">✓</text>
+      </view>
+      <view class="sub-item {{selectedDept === item.depname ? 'sub-active' : ''}}" wx:for="{{subDepts}}" wx:key="depcode" data-dept="{{item.depname}}" data-code="{{item.depcode}}" bindtap="selectDept">
+        <text>{{item.depname}}</text>
+        <text class="sub-check" wx:if="{{selectedDept === item.depname}}">✓</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="option-panel" wx:if="{{panel === 'type'}}">
+    <view class="option-item {{activeType === item ? 'option-active' : ''}}" wx:for="{{typeOptions}}" wx:key="*this" data-type="{{item}}" bindtap="selectType">
+      <text>{{item}}</text>
+      <text class="sub-check" wx:if="{{activeType === item}}">✓</text>
+    </view>
+  </view>
+
+  <view class="option-panel" wx:if="{{panel === 'title'}}">
+    <view class="option-item {{activeTitle === item ? 'option-active' : ''}}" wx:for="{{titleOptions}}" wx:key="*this" data-title="{{item}}" bindtap="selectTitle">
+      <text>{{item}}</text>
+      <text class="sub-check" wx:if="{{activeTitle === item}}">✓</text>
+    </view>
+  </view>
+
+  <view class="option-panel" wx:if="{{panel === 'sort'}}">
+    <view class="option-item {{activeSort === item ? 'option-active' : ''}}" wx:for="{{sortOptions}}" wx:key="*this" data-sort="{{item}}" bindtap="selectSort">
+      <text>{{item}}</text>
+      <text class="sub-check" wx:if="{{activeSort === item}}">✓</text>
+    </view>
+  </view>
+
+  <view class="doctor-list">
+    <view class="doctor-card" wx:for="{{visibleDoctors}}" wx:key="docname" data-doctor="{{item.docname}}" data-depcode="{{item.depcode}}" data-depname="{{item.depname}}" bindtap="goDoctor">
+      <view class="doc-avatar-wrap">
+        <image wx:if="{{item.avatar}}" class="doc-avatar" src="{{item.avatar}}" mode="aspectFill"></image>
+        <view wx:else class="doc-avatar doc-avatar-text">{{item.initial}}</view>
+      </view>
+      <view class="doc-main">
+        <view class="doc-name-row">
+          <text class="doc-name">{{item.docname}}</text>
+          <text class="doc-title">{{item.title}}</text>
+        </view>
+        <view class="doc-dept">{{item.depname}}</view>
+        <view class="doc-skill">擅长：{{item.skill}}</view>
+        <view class="doc-stats">
+          <text class="stat">服务量：{{item.serviceCount}}</text>
+          <text class="stat">评分：<text class="stat-rating">{{item.rating}}</text></text>
+          <text class="stat stat-wait">平均等待：{{item.waitMinutes}}分钟</text>
+        </view>
+      </view>
+      <view class="doc-action">{{mode === 'online' ? '问诊' : '挂号'}}</view>
+    </view>
+    <view class="empty-tip" wx:if="{{loading}}">医生加载中...</view>
+    <view class="empty-tip" wx:if="{{!loading && !visibleDoctors.length}}">暂无符合条件的医生</view>
+    <view class="no-more" wx:if="{{!loading && visibleDoctors.length}}">没有更多了</view>
+  </view>
+</view>
+
+<view class="notice-mask" wx:if="{{showNotice}}">
+  <view class="notice-box">
+    <view class="notice-title">患者须知</view>
+    <scroll-view class="notice-scroll" scroll-y>
+      <view class="notice-item {{item.indent ? 'notice-indent' : ''}}" wx:for="{{notices}}" wx:key="id">
+        <text wx:for="{{item.segments}}" wx:for-item="seg" wx:key="text" class="{{seg.em ? 'notice-em' : ''}}">{{seg.text}}</text>
+      </view>
+    </scroll-view>
+    <view class="notice-confirm" bindtap="confirmNotice">确认</view>
+  </view>
+</view>

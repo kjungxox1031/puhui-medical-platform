@@ -45,24 +45,45 @@ public class PatientServiceImpl extends
 
     //Patient对象里面其他参数封装
     private Patient packPatient(Patient patient) {
+        if (patient == null) {
+            return null;
+        }
         //根据证件类型编码，获取证件类型具体指
         String certificatesTypeString =
-                dictFeignClient.getName(DictEnum.CERTIFICATES_TYPE.getDictCode(), patient.getCertificatesType());//联系人证件
+                getName(DictEnum.CERTIFICATES_TYPE.getDictCode(), patient.getCertificatesType());//联系人证件
         //联系人证件类型
         String contactsCertificatesTypeString =
-                dictFeignClient.getName(DictEnum.CERTIFICATES_TYPE.getDictCode(), patient.getContactsCertificatesType());
+                getName(DictEnum.CERTIFICATES_TYPE.getDictCode(), patient.getContactsCertificatesType());
         //省
-        String provinceString = dictFeignClient.getName(patient.getProvinceCode());
+        String provinceString = getName(patient.getProvinceCode());
         //市
-        String cityString = dictFeignClient.getName(patient.getCityCode());
+        String cityString = getName(patient.getCityCode());
         //区
-        String districtString = dictFeignClient.getName(patient.getDistrictCode());
+        String districtString = getName(patient.getDistrictCode());
         patient.getParam().put("certificatesTypeString", certificatesTypeString);
         patient.getParam().put("contactsCertificatesTypeString", contactsCertificatesTypeString);
         patient.getParam().put("provinceString", provinceString);
         patient.getParam().put("cityString", cityString);
         patient.getParam().put("districtString", districtString);
-        patient.getParam().put("fullAddress", provinceString + cityString + districtString + patient.getAddress());
+        patient.getParam().put("fullAddress", provinceString + cityString + districtString + (patient.getAddress() == null ? "" : patient.getAddress()));
         return patient;
+    }
+
+    private String getName(String parentDictCode, String value) {
+        if (isBlank(value)) {
+            return "";
+        }
+        return dictFeignClient.getName(parentDictCode, value);
+    }
+
+    private String getName(String value) {
+        if (isBlank(value)) {
+            return "";
+        }
+        return dictFeignClient.getName(value);
+    }
+
+    private boolean isBlank(String value) {
+        return value == null || value.trim().isEmpty();
     }
 }

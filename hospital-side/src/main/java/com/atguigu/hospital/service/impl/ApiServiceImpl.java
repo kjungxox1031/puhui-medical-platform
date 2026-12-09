@@ -46,6 +46,9 @@ public class ApiServiceImpl implements ApiService {
     @Value("classpath:hospital.json")
     private Resource hospitalResource;
 
+    @Value("${hosp.api-url:}")
+    private String hospApiUrl;
+
     @Override
     public String getHoscode() {
         HospitalSet hospitalSet = hospitalSetMapper.selectById(1);
@@ -59,6 +62,9 @@ public class ApiServiceImpl implements ApiService {
     }
 
     private String getApiUrl() {
+        if (!org.springframework.util.StringUtils.isEmpty(hospApiUrl)) {
+            return hospApiUrl;
+        }
         HospitalSet hospitalSet = hospitalSetMapper.selectById(1);
         return hospitalSet.getApiUrl();
     }

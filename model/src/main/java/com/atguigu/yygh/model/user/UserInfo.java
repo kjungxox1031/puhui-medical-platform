@@ -15,7 +15,7 @@ import lombok.Data;
  * @author qy
  */
 @Data
-@ApiModel(description = "UserInfo")
+@ApiModel(description = "会员信息")
 @TableName("user_info")
 public class UserInfo extends BaseEntity {
 	
@@ -58,4 +58,3 @@ public class UserInfo extends BaseEntity {
 	private Integer status;
 
 }
-

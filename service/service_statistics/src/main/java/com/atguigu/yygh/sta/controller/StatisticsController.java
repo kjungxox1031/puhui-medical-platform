@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
  * @create : 2021-04-19 - 2:03
  * @describe:
  */
-@Api(tags = "统计管理接口")
+@Api(tags = "运营后台-数据统计", description = "数据统计：按日期范围统计平台的预约量、就诊量等运营指标")
 @RestController
 @RequestMapping("/admin/statistics")
 public class StatisticsController {
@@ -24,9 +24,9 @@ public class StatisticsController {
     @Autowired
     private OrderFeignClient orderFeignClient;
 
-    @ApiOperation(value = "获取订单统计数据")
+    @ApiOperation(value = "查询订单统计数据", notes = "通过 Feign 调用订单服务汇总数据；传入医院编号可查单家医院，不传则为全平台；返回每日订单量与各状态占比，用于后台图表")
     @GetMapping("getCountMap")
-    public Result getCountMap(@ApiParam(name = "orderCountQueryVo", value = "查询对象", required = false) OrderCountQueryVo orderCountQueryVo) {
+    public Result getCountMap(@ApiParam(name = "orderCountQueryVo", value = "统计条件（hoscode、reserveDateBegin、reserveDateEnd）", required = false) OrderCountQueryVo orderCountQueryVo) {
         return Result.ok(orderFeignClient.getCountMap(orderCountQueryVo));
     }
 }

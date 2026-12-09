@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container">
+  <div class="app-container legacy-app">
     <div id="main">
       <!-- 公共头 -->
       <myheader/>

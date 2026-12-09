@@ -1,0 +1,32 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/reg/dept/dept",
+    "pages/reg/choose/choose",
+    "pages/reg/notice/notice",
+    "pages/reg/slot/slot",
+    "pages/reg/confirm/confirm",
+    "pages/reg/pay/pay",
+    "pages/reg/success/success",
+    "pages/mine/settings/settings",
+    "pages/msg/list/list",
+    "pages/msg/detail/detail",
+    "pages/patient/manage/manage",
+    "pages/patient/card/card",
+    "pages/patient/form/form",
+    "pages/order/reglist/reglist",
+    "pages/order/regdetail/regdetail",
+    "pages/order/billlist/billlist",
+    "pages/order/billdetail/billdetail",
+    "pages/order/consultlist/consultlist",
+    "pages/order/consultdetail/consultdetail"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#1e2229",
+    "navigationBarTitleText": "普惠互联网医院",
+    "navigationBarTextStyle": "white"
+  },
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json"
+}

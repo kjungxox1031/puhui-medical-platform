@@ -127,7 +127,7 @@
         formData:'',
         userAuah: defaultForm,
         certificatesTypeList: [],
-        fileUrl:'http://localhost/api/oss/file/fileUpload',
+        fileUrl:'/api/oss/file/fileUpload',
         userInfo: {
           param: {}
         },

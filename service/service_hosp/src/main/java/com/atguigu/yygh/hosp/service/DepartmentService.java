@@ -63,4 +63,9 @@ public interface DepartmentService {
      * 查询科室医生（按科室排班聚合）
      */
     List<Map<String, Object>> findDoctors(String hoscode, String depcode);
+
+    /**
+     * 用户端医生列表（可按科室与关键词筛选）
+     */
+    List<Map<String, Object>> findDoctorList(String hoscode, String depcode, String keyword);
 }

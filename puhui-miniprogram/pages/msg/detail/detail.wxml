@@ -1,0 +1,10 @@
+<view class="container">
+  <view class="detail-card">
+    <view class="detail-head">
+      <text class="detail-tag">{{typeLabel}}</text>
+      <text class="detail-time">{{time}}</text>
+    </view>
+    <view class="detail-title">{{title}}</view>
+    <view class="detail-desc">{{desc}}</view>
+  </view>
+</view>

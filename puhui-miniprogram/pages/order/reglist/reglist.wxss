@@ -1,0 +1,152 @@
+page {
+  background: #f4f5f7;
+}
+
+.page {
+  min-height: 100vh;
+  padding-bottom: 40rpx;
+  box-sizing: border-box;
+}
+
+.tabs {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  padding: 0 24rpx;
+}
+
+.tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 26rpx 0 18rpx;
+}
+
+.tab-text {
+  font-size: 30rpx;
+  color: #64748b;
+}
+
+.tab-on .tab-text {
+  color: #0d9488;
+  font-weight: 600;
+}
+
+.tab-line {
+  width: 56rpx;
+  height: 6rpx;
+  border-radius: 4rpx;
+  background: #0d9488;
+  margin-top: 12rpx;
+}
+
+.card {
+  background: #ffffff;
+  border-radius: 16rpx;
+  margin: 20rpx 24rpx 0;
+  padding: 24rpx;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hospital {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.hospital-dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: #d7dde5;
+  margin-right: 12rpx;
+  flex-shrink: 0;
+}
+
+.hospital-name {
+  font-size: 30rpx;
+  color: #1f2937;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hospital-arrow {
+  font-size: 30rpx;
+  color: #94a3b8;
+  margin-left: 8rpx;
+}
+
+.status {
+  font-size: 26rpx;
+  margin-left: 16rpx;
+  flex-shrink: 0;
+}
+
+.status-success {
+  color: #0d9488;
+}
+
+.status-unpaid {
+  color: #f59e0b;
+}
+
+.status-canceled {
+  color: #94a3b8;
+}
+
+.info-box {
+  background: #f5f6f8;
+  border-radius: 10rpx;
+  padding: 22rpx 20rpx 6rpx;
+  margin-top: 20rpx;
+}
+
+.info-line {
+  display: block;
+  font-size: 26rpx;
+  color: #6b7280;
+  line-height: 46rpx;
+}
+
+.card-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 20rpx;
+}
+
+.btn-reorder {
+  font-size: 26rpx;
+  color: #374151;
+  border: 1rpx solid #d7dde5;
+  border-radius: 40rpx;
+  padding: 12rpx 34rpx;
+}
+
+.empty {
+  padding: 120rpx 24rpx 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.empty-text {
+  font-size: 26rpx;
+  color: #94a3b8;
+  margin-bottom: 32rpx;
+}
+
+.btn-primary {
+  background: #0d9488;
+  color: #ffffff;
+  font-size: 28rpx;
+  padding: 18rpx 60rpx;
+  border-radius: 40rpx;
+}

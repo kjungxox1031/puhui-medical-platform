@@ -58,9 +58,9 @@
           <router-link :to="'/user/userInfo/show/'+scope.row.id">
             <el-button type="primary" size="mini">查看</el-button>
           </router-link>
-          <el-button v-if="scope.row.status == 1" type="primary" size="mini" @click="lock(scope.row.id, 0)">锁定
+          <el-button v-if="canEditStatus && scope.row.status == 1" type="primary" size="mini" @click="lock(scope.row.id, 0)">锁定
           </el-button>
-          <el-button v-if="scope.row.status == 0" type="danger" size="mini" @click="lock(scope.row.id, 1)">取消锁定
+          <el-button v-if="canEditStatus && scope.row.status == 0" type="danger" size="mini" @click="lock(scope.row.id, 1)">取消锁定
           </el-button>
         </template>
       </el-table-column>
@@ -81,6 +81,7 @@
 </template>
 <script>
   import userInfoApi from '@/api/userInfo'
+  import { hasStatusPermission } from '@/utils/permission'
 
   export default {
     // 定义数据
@@ -92,6 +93,11 @@
         page: 1, // 默认页码
         limit: 10, // 每页记录数
         searchObj: {} // 查询表单对象
+      }
+    },
+    computed: {
+      canEditStatus() {
+        return hasStatusPermission()
       }
     },
     // 当页面加载时获取数据

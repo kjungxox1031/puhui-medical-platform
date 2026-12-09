@@ -1,0 +1,211 @@
+version: "3.8"
+
+x-common: &common
+  restart: unless-stopped
+  networks:
+    - puhui-net
+  environment: &common-env
+    TZ: Asia/Shanghai
+    SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: puhui-nacos:8848
+
+services:
+  service-gateway:
+    build:
+      context: .
+      args:
+        JAR_FILE: service_gateway/target/service_gateway-0.0.1-SNAPSHOT.jar
+    image: puhui/service-gateway:latest
+    container_name: puhui-service-gateway
+    <<: *common
+    ports:
+      - "8080:8080"
+
+  service-user:
+    build:
+      context: .
+      args:
+        JAR_FILE: service/service_user/target/service_user-0.0.1-SNAPSHOT.jar
+    image: puhui/service-user:latest
+    container_name: puhui-service-user
+    <<: *common
+    environment:
+      <<: *common-env
+      SPRING_DATASOURCE_URL: "jdbc:mysql://puhui-mysql:3306/yygh_user?characterEncoding=utf-8&useSSL=false"
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: "123456"
+      SPRING_REDIS_HOST: puhui-redis
+      SPRING_REDIS_PORT: "6379"
+      SPRING_REDIS_DATABASE: "2"
+      WX_MINIAPP_APP_ID: ${WX_MINIAPP_APP_ID:-}
+      WX_MINIAPP_APP_SECRET: ${WX_MINIAPP_APP_SECRET:-}
+      WX_MINIAPP_MOCK: ${WX_MINIAPP_MOCK:-true}
+      WX_MINIAPP_MOCK_FALLBACK: ${WX_MINIAPP_MOCK_FALLBACK:-true}
+      WX_OPEN_APP_SECRET: ${WX_OPEN_APP_SECRET:-dummy}
+      ADMIN_LOGIN_ACCOUNTS: ${ADMIN_LOGIN_ACCOUNTS:-admin:admin,editor:editor}
+    ports:
+      - "8150:8150"
+
+  service-cmn:
+    build:
+      context: .
+      args:
+        JAR_FILE: service/service_cmn/target/service-cmn.jar
+    image: puhui/service-cmn:latest
+    container_name: puhui-service-cmn
+    <<: *common
+    environment:
+      <<: *common-env
+      SPRING_DATASOURCE_URL: "jdbc:mysql://puhui-mysql:3306/yygh_cmn?characterEncoding=utf-8&useSSL=false"
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: "123456"
+      SPRING_REDIS_HOST: puhui-redis
+      SPRING_REDIS_PORT: "6379"
+      SPRING_REDIS_DATABASE: "2"
+      SPRING_CLOUD_NACOS_DISCOVERY_IP: ""
+    ports:
+      - "8202:8202"
+
+  service-hosp:
+    build:
+      context: .
+      args:
+        JAR_FILE: service/service_hosp/target/service-hosp.jar
+    image: puhui/service-hosp:latest
+    container_name: puhui-service-hosp
+    <<: *common
+    environment:
+      <<: *common-env
+      SPRING_DATASOURCE_URL: "jdbc:mysql://puhui-mysql:3306/yygh_hosp?characterEncoding=utf-8&useSSL=false"
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: "123456"
+      SPRING_DATA_MONGODB_URI: "mongodb://puhui-mongo:27017/yygh_hosp"
+      SPRING_RABBITMQ_HOST: puhui-rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USERNAME: guest
+      SPRING_RABBITMQ_PASSWORD: guest
+      HOSP_API_URL: ${HOSP_API_URL_HOSP:-http://puhui-hospital-side:9998}
+    ports:
+      - "8201:8201"
+
+  service-msm:
+    build:
+      context: .
+      args:
+        JAR_FILE: service/service_msm/target/service_msm-0.0.1-SNAPSHOT.jar
+    image: puhui/service-msm:latest
+    container_name: puhui-service-msm
+    <<: *common
+    environment:
+      <<: *common-env
+      SPRING_REDIS_HOST: puhui-redis
+      SPRING_REDIS_PORT: "6379"
+      SPRING_REDIS_DATABASE: "2"
+      SPRING_RABBITMQ_HOST: puhui-rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USERNAME: guest
+      SPRING_RABBITMQ_PASSWORD: guest
+      ALIYUN_SMS_ACCESS_KEY_ID: ${ALIYUN_SMS_ACCESS_KEY_ID:-}
+      ALIYUN_SMS_ACCESS_KEY_SECRET: ${ALIYUN_SMS_ACCESS_KEY_SECRET:-}
+      ALIYUN_SMS_SIGN_NAME: ${ALIYUN_SMS_SIGN_NAME:-}
+      ALIYUN_SMS_TEMPLATE_CODE: ${ALIYUN_SMS_TEMPLATE_CODE:-}
+      SMS_MOCK_ENABLED: ${SMS_MOCK_ENABLED:-true}
+      SMS_MOCK_FIXED_CODE: ${SMS_MOCK_FIXED_CODE:-123456}
+      SMS_MOCK_MODE: ${SMS_MOCK_MODE:-random}
+    ports:
+      - "8204:8204"
+
+  service-oss:
+    build:
+      context: .
+      args:
+        JAR_FILE: service/service_oss/target/service_oss-0.0.1-SNAPSHOT.jar
+    image: puhui/service-oss:latest
+    container_name: puhui-service-oss
+    <<: *common
+    environment:
+      <<: *common-env
+      ALIYUN_OSS_ACCESS_KEY_ID: ${ALIYUN_OSS_ACCESS_KEY_ID:-}
+      ALIYUN_OSS_ACCESS_KEY_SECRET: ${ALIYUN_OSS_ACCESS_KEY_SECRET:-}
+      ALIYUN_OSS_BUCKET: ${ALIYUN_OSS_BUCKET:-}
+      ALIYUN_OSS_ENDPOINT: ${ALIYUN_OSS_ENDPOINT:-oss-cn-chengdu.aliyuncs.com}
+    ports:
+      - "8205:8205"
+
+  service-order:
+    build:
+      context: .
+      args:
+        JAR_FILE: service/service_order/target/service_order-0.0.1-SNAPSHOT.jar
+    image: puhui/service-order:latest
+    container_name: puhui-service-order
+    <<: *common
+    environment:
+      <<: *common-env
+      SPRING_DATASOURCE_URL: "jdbc:mysql://puhui-mysql:3306/yygh_order?characterEncoding=utf-8&useSSL=false"
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: "123456"
+      SPRING_DATA_MONGODB_URI: "mongodb://puhui-mongo:27017/yygh_hosp"
+      SPRING_RABBITMQ_HOST: puhui-rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USERNAME: guest
+      SPRING_RABBITMQ_PASSWORD: guest
+      SPRING_REDIS_HOST: puhui-redis
+      SPRING_REDIS_PORT: "6379"
+      SPRING_REDIS_DATABASE: "2"
+    ports:
+      - "8206:8206"
+
+  service-task:
+    build:
+      context: .
+      args:
+        JAR_FILE: service/service_task/target/service_task-0.0.1-SNAPSHOT.jar
+    image: puhui/service-task:latest
+    container_name: puhui-service-task
+    <<: *common
+    environment:
+      <<: *common-env
+      SPRING_RABBITMQ_HOST: puhui-rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USERNAME: guest
+      SPRING_RABBITMQ_PASSWORD: guest
+    ports:
+      - "8207:8207"
+
+  service-statistics:
+    build:
+      context: .
+      args:
+        JAR_FILE: service/service_statistics/target/service_statistics-0.0.1-SNAPSHOT.jar
+    image: puhui/service-statistics:latest
+    container_name: puhui-service-statistics
+    <<: *common
+    environment:
+      <<: *common-env
+    ports:
+      - "8208:8208"
+
+  hospital-side:
+    build:
+      context: .
+      args:
+        JAR_FILE: hospital-side/target/hospital-side.jar
+    image: puhui/hospital-side:latest
+    container_name: puhui-hospital-side
+    <<: *common
+    environment:
+      <<: *common-env
+      SPRING_PROFILES_ACTIVE: dev
+      SPRING_DATASOURCE_URL: "jdbc:mysql://puhui-mysql:3306/yygh_manage?characterEncoding=utf-8&useSSL=false"
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: "123456"
+      SPRING_REDIS_HOST: puhui-redis
+      SPRING_REDIS_PORT: "6379"
+      SPRING_REDIS_DATABASE: "2"
+      HOSP_API_URL: ${HOSP_API_URL_HOSP_SIDE:-http://puhui-service-hosp:8201}
+    ports:
+      - "9998:9998"
+
+networks:
+  puhui-net:
+    external: true

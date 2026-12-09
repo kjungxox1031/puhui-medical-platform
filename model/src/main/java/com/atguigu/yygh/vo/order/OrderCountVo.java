@@ -5,7 +5,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 @Data
-@ApiModel(description = "OrderCountVo")
+@ApiModel(description = "预约统计数据")
 public class OrderCountVo {
 	
 	@ApiModelProperty(value = "安排日期")
@@ -15,4 +15,3 @@ public class OrderCountVo {
 	private Integer count;
 
 }
-

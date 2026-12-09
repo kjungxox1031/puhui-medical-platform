@@ -17,7 +17,7 @@ import java.math.BigDecimal;
  * @author qy
  */
 @Data
-@ApiModel(description = "Doctor")
+@ApiModel(description = "医生信息")
 @Document("Doctor")
 public class Doctor extends BaseMongoEntity {
 

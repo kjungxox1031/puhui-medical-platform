@@ -1,96 +1,115 @@
-# vue-admin-template
+# platform-side · 平台运营后台
 
-> 这是一个 极简的 vue admin 管理后台 它只包含了 Element UI & axios & iconfont & permission control & lint，这些搭建后台必要的东西。
+> 普惠互联网医院**平台运营后台**前端工程，基于 Vue 2 + Element UI 2.12 + Webpack 4，负责医院 / 排班监管、订单与在线问诊管理、用户与实名认证审批、字典与公告维护、运营数据看板。
 
-[线上地址](http://panjiachen.github.io/vue-admin-template)
+| 项 | 值 |
+| --- | --- |
+| 访问地址 | <http://localhost:8091>（Nginx 托管 `dist`） |
+| 本地开发端口 | 9531（`config/index.js` 的 `dev.port`） |
+| 后端接口 | 经网关 8080 的 `/**/admin/**` 管理接口 |
+| 产物目录 | `dist` |
 
-[国内访问](https://panjiachen.gitee.io/vue-admin-template)
+---
 
-## Extra
+## 一、功能模块
 
-如果你想要根据用户角色来动态生成侧边栏和 router，你可以使用改分支[permission-control](https://github.com/PanJiaChen/vue-admin-template/tree/permission-control)
+| 一级菜单 | 页面 | 路由 |
+| --- | --- | --- |
+| 运营看板 | 运营看板（并发拉取 7 个统计接口） | `/dashboard` |
+| 运营看板 | 预约统计（按医院 / 科室 / 日期） | `/dashboard/statistics` |
+| 预约挂号管理 | 预约挂号列表 | `/order/orderInfo/list` |
+| 医生管理 | 医生列表（增删改查） | `/doctor/list` |
+| 在线问诊管理 | 问诊记录列表（接诊 / 完成 / 查看会话） | `/consultation/list` |
+| 用户管理 | 用户列表 / 用户查看 / 认证审批列表 | `/user/userInfo/list` 等 |
+| 医院设置管理 | 医院设置列表 / 新增 / 编辑、医院列表、科室信息、医院查看、排班 | `/hospSet/list` 等 |
+| 数据管理 | 数据字典、公告管理 | `/cmn/list`、`/cmn/notice/list` |
+| 系统管理 | 管理员列表、角色管理 | `/system/admin/list`、`/system/role/list` |
 
-本项目基于`webpack4`开发，若还想使用`webpack3`开发，请使用该分支[webpack3](https://github.com/PanJiaChen/vue-admin-template/tree/webpack3)
+---
 
-如果你想使用基于 vue + typescript 的管理后台, 可以看看这个项目: [vue-typescript-admin-template](https://github.com/Armour/vue-typescript-admin-template) (鸣谢: [@Armour](https://github.com/Armour))
+## 二、目录结构
 
-## 相关项目
+```text
+platform-side/
+├── src/
+│   ├── api/                # 按领域拆分的接口封装（consultation / doctor / hosp / orderInfo / userInfo ...）
+│   ├── components/         # Breadcrumb / Hamburger / SvgIcon
+│   ├── router/index.js     # 静态路由 + meta.title（侧边栏与面包屑来源）
+│   ├── store/              # Vuex（app、user）
+│   ├── styles/             # 全局 scss 与 Element UI 覆写
+│   ├── utils/
+│   │   ├── request.js      # axios 实例（baseURL、token 注入、超时、错误提示）
+│   │   ├── permission.js   # 动态路由 / 菜单权限
+│   │   └── auth.js         # token 存取
+│   ├── views/              # 各业务页面
+│   ├── permission.js       # 全局路由守卫
+│   └── main.js
+├── dist/                   # 线上静态产物（Nginx 直接挂载）
+└── package.json
+```
 
-[vue-element-admin](https://github.com/PanJiaChen/vue-element-admin)
+---
 
-[electron-vue-admin](https://github.com/PanJiaChen/electron-vue-admin)
-
-[vue-typescript-admin-template](https://github.com/Armour/vue-typescript-admin-template)
-
-写了一个系列的教程配套文章，如何从零构建后一个完整的后台项目:
-
-- [手摸手，带你用 vue 撸后台 系列一(基础篇)](https://juejin.im/post/59097cd7a22b9d0065fb61d2)
-- [手摸手，带你用 vue 撸后台 系列二(登录权限篇)](https://juejin.im/post/591aa14f570c35006961acac)
-- [手摸手，带你用 vue 撸后台 系列三 (实战篇)](https://juejin.im/post/593121aa0ce4630057f70d35)
-- [手摸手，带你用 vue 撸后台 系列四(vueAdmin 一个极简的后台基础模板,专门针对本项目的文章,算作是一篇文档)](https://juejin.im/post/595b4d776fb9a06bbe7dba56)
-- [手摸手，带你封装一个 vue component](https://segmentfault.com/a/1190000009090836)
-
-## Build Setup
+## 三、本地开发
 
 ```bash
-# Clone project
-git clone https://github.com/PanJiaChen/vue-admin-template.git
-
-# Install dependencies
 npm install
-
-# 建议不要用cnpm  安装有各种诡异的bug 可以通过如下操作解决npm速度慢的问题
-npm install --registry=https://registry.npm.taobao.org
-
-# Serve with hot reload at localhost:9528
-npm run dev
-
-# Build for production with minification
-npm run build
-
-# Build for production and view the bundle analyzer report
-npm run build --report
+npm run dev        # http://localhost:9531
+npm run lint       # eslint 检查 src
 ```
 
-## Demo
+### 3.1 关于构建（重要）
 
-![demo](https://github.com/PanJiaChen/PanJiaChen.github.io/blob/master/images/demo.gif)
+仓库中**缺少** `build/build.js` 与 `build/webpack.prod.conf.js`，因此：
 
-### Element-Ui 使用 cdn 教程
+- `npm run dev` ✅ 可用（`build/webpack.dev.conf.js` 存在）
+- `npm run build` ❌ 会因入口文件缺失而失败
 
-首先找到 `index.html` ([根目录下](https://github.com/PanJiaChen/vue-admin-template/blob/element-ui-cdn/index.html))
+当前线上环境由 Nginx 直接托管 `platform-side/dist`，**改打包产物需直接修改 `dist` 或补齐上述两个构建入口后重新打包**。修改 `src` 后务必确认 `dist` 是否同步，否则刷新页面看不到变化。
 
-引入 Element 的 css 和 js ，并且引入 vue 。因为 Element-Ui 是依赖 vue 的，所以必须在它之前引入 vue 。
+`dist` 是 webpack 产物，按 `chunk` 命名（如 `5.js` 对应某个异步路由页面），样式以 `exports.push([module.i, "...css..."])` 形式内联，可用全局搜索 CSS 片段定位。
 
-之后找到 [webpack.base.conf.js](https://github.com/PanJiaChen/vue-admin-template/blob/element-ui-cdn/build/webpack.base.conf.js) 加入 `externals` 让 webpack 不打包 vue 和 element
+---
 
-```
-externals: {
-  vue: 'Vue',
-  'element-ui':'ELEMENT'
+## 四、关键实现约定
+
+| 约定 | 说明 |
+| --- | --- |
+| 请求超时 | 全局 `15000ms`。看板并发 7 个接口，5000ms 在冷启动 / 网络抖动时易误报 `timeout of 5000ms exceeded`，不要回退 |
+| token 注入 | `utils/request.js` 请求拦截器统一写入 `token` 请求头；若登录后全站 401，先查此处 |
+| 统一返回 | 后端返回 `{ code, message, data }`，`code !== 200` 时统一弹错误提示 |
+| 问诊操作列按钮等宽 | 操作列容器固定 `width: 190px` + `margin: 0 auto` + `justify-content: space-between`，按钮 `flex: 0 0 auto` 保持原生尺寸；2 个按钮时仅间隙变大，按钮本身不拉伸，两行总宽与 3 按钮行一致 |
+| 权限 | `permission.js` + `store/modules/user` 依据后端返回的角色动态生成可访问路由 |
+| 字典 | 下拉选项统一走 `api/dict.js`，避免页面内硬编码枚举 |
+
+问诊操作列样式参考：
+
+```css
+.op-cell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 190px;
+  margin: 0 auto;
+}
+.op-cell .el-button {
+  flex: 0 0 auto;
+  margin: 0;
 }
 ```
 
-之后还有一个小细节是如果你用了全局对象方式引入 vue，就不需要 手动 `Vue.use(Vuex）` ，它会自动挂载，具体见 [issue](https://github.com/vuejs/vuex/issues/731)
+---
 
-最终你可以使用 `npm run build --report` 查看效果
-如图：
-![demo](https://panjiachen.github.io/images/element-cdn.png)
+## 五、常见问题
 
-**[具体代码](https://github.com/PanJiaChen/vue-admin-template/commit/746aff560932704ae821f82f10b8b2a9681d5177)**
+**Q1：登录成功但接口全部 401？**
+检查 `utils/request.js` 是否在请求头写入 `token`；执行过缺陷注入时，确认是否注入了 BUG-39（请求头漏带 token）。
 
-**[对应分支](https://github.com/PanJiaChen/vue-admin-template/tree/element-ui-cdn)**
+**Q2：改了 `src/views` 的样式，8091 刷新没变化？**
+Nginx 挂的是 `dist`。要么同步改 `dist` 产物，要么补齐构建入口重新构建。
 
-## Browsers support
+**Q3：看板偶发超时提示？**
+确认 `request.js` 的超时为 15000ms；若仍出现，检查后端 `hospital/list` 等首请求耗时与网络情况。
 
-Modern browsers and Internet Explorer 10+.
-
-| [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/edge/edge_48x48.png" alt="IE / Edge" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/)</br>IE / Edge | [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/firefox/firefox_48x48.png" alt="Firefox" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/)</br>Firefox | [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/chrome/chrome_48x48.png" alt="Chrome" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/)</br>Chrome | [<img src="https://raw.githubusercontent.com/alrra/browser-logos/master/src/safari/safari_48x48.png" alt="Safari" width="24px" height="24px" />](http://godban.github.io/browsers-support-badges/)</br>Safari |
-| --------- | --------- | --------- | --------- |
-| IE10, IE11, Edge| last 2 versions| last 2 versions| last 2 versions
-
-## License
-
-[MIT](https://github.com/PanJiaChen/vue-admin-template/blob/master/LICENSE) license.
-
-Copyright (c) 2017-present PanJiaChen
+**Q4：问诊列表两按钮行看起来不居中 / 宽度不一致？**
+确认操作列使用的是定宽 flex 容器（见上表），而不是三等分的 `el-col`。

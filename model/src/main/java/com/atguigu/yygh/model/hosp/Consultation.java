@@ -8,6 +8,7 @@ import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -18,7 +19,7 @@ import java.util.List;
  * @author qy
  */
 @Data
-@ApiModel(description = "Consultation")
+@ApiModel(description = "在线问诊单")
 @Document("Consultation")
 public class Consultation extends BaseMongoEntity {
 
@@ -27,6 +28,10 @@ public class Consultation extends BaseMongoEntity {
     @ApiModelProperty(value = "问诊单号")
     @Indexed
     private String consultNo;
+
+    @ApiModelProperty(value = "关联的在线问诊订单号")
+    @Indexed
+    private String orderId;
 
     @ApiModelProperty(value = "用户id")
     @Indexed
@@ -74,9 +79,24 @@ public class Consultation extends BaseMongoEntity {
     @ApiModelProperty(value = "问诊状态（0：待接诊，1：问诊中，2：已完成，3：已取消）")
     private Integer status;
 
+    @ApiModelProperty(value = "接诊时间")
+    private Date acceptTime;
+
+    @ApiModelProperty(value = "问诊有效期截止时间（待接诊为提交后 3 天，接诊后为回话有效期 48 小时）")
+    private Date expireTime;
+
     @ApiModelProperty(value = "医生回复")
     private String reply;
 
     @ApiModelProperty(value = "取消原因")
     private String cancelReason;
+
+    @ApiModelProperty(value = "退费状态（0：未退费，1：已退费）")
+    private Integer refundStatus;
+
+    @ApiModelProperty(value = "退费时间")
+    private Date refundTime;
+
+    @ApiModelProperty(value = "会话消息（患者提问与医生回复）")
+    private List<ConsultMessage> messages;
 }

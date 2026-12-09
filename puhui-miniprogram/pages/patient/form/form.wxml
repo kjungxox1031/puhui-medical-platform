@@ -1,0 +1,129 @@
+<view class="page">
+  <view class="card">
+    <view class="card-head">
+      <text class="card-title">基础信息</text>
+      <view class="card-warn">
+        <text class="warn-icon">!</text>
+        <text class="warn-text">提交后不能修改</text>
+      </view>
+    </view>
+
+    <view class="row" wx:if="{{!isEdit}}">
+      <text class="row-label">姓名<text class="req">*</text></text>
+      <input class="row-input" value="{{form.name}}" data-field="name" bindinput="onInput" placeholder="请输入真实姓名" placeholder-class="ph" />
+    </view>
+    <view class="row" wx:else>
+      <text class="row-label">姓名</text>
+      <text class="row-value muted">{{form.name}}</text>
+    </view>
+
+    <picker wx:if="{{!isEdit}}" mode="selector" range="{{idTypes}}" value="{{pickers.idType}}" data-field="idType" data-list="idTypes" bindchange="onPick">
+      <view class="row">
+        <text class="row-label">证件类型</text>
+        <view class="row-right">
+          <text class="row-value">{{form.idType}}</text>
+          <text class="row-arrow">›</text>
+        </view>
+      </view>
+    </picker>
+    <view class="row" wx:else>
+      <text class="row-label">证件类型</text>
+      <text class="row-value muted">{{form.idType}}</text>
+    </view>
+
+    <view class="row" wx:if="{{!isEdit}}">
+      <text class="row-label">证件号码<text class="req">*</text></text>
+      <input class="row-input" value="{{form.idCard}}" data-field="idCard" bindinput="onInput" placeholder="请输入证件号码" placeholder-class="ph" />
+    </view>
+    <view class="row" wx:else>
+      <text class="row-label">证件号码</text>
+      <text class="row-value muted">{{maskedIdCard || '未填写'}}</text>
+    </view>
+
+    <view class="row">
+      <text class="row-label">出生日期</text>
+      <text class="row-value muted">{{form.birthday || (isEdit ? '未填写' : '填写证件号码后自动生成')}}</text>
+    </view>
+
+    <picker wx:if="{{!isEdit}}" mode="selector" range="{{nations}}" value="{{pickers.nation}}" data-field="nation" data-list="nations" bindchange="onPick">
+      <view class="row last">
+        <text class="row-label">民族</text>
+        <view class="row-right">
+          <text class="row-value">{{form.nation}}</text>
+          <text class="row-arrow">›</text>
+        </view>
+      </view>
+    </picker>
+    <view class="row last" wx:else>
+      <text class="row-label">民族</text>
+      <text class="row-value muted">{{form.nation}}</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-head">
+      <text class="card-title">其他信息</text>
+    </view>
+
+    <picker mode="selector" range="{{relations}}" value="{{pickers.relation}}" data-field="relation" data-list="relations" bindchange="onPick">
+      <view class="row">
+        <text class="row-label">关系</text>
+        <view class="row-right">
+          <text class="row-value">{{form.relation}}</text>
+          <text class="row-arrow">›</text>
+        </view>
+      </view>
+    </picker>
+
+    <picker mode="selector" range="{{maritals}}" value="{{pickers.marital}}" data-field="marital" data-list="maritals" bindchange="onPick">
+      <view class="row">
+        <text class="row-label">婚姻状态</text>
+        <view class="row-right">
+          <text class="row-value">{{form.marital}}</text>
+          <text class="row-arrow">›</text>
+        </view>
+      </view>
+    </picker>
+
+    <view class="row">
+      <text class="row-label">联系电话<text class="req">*</text></text>
+      <input class="row-input" type="number" maxlength="11" value="{{form.phone}}" data-field="phone" bindinput="onInput" placeholder="请输入联系电话" placeholder-class="ph" />
+    </view>
+
+    <picker mode="selector" range="{{occupations}}" value="{{pickers.occupation}}" data-field="occupation" data-list="occupations" bindchange="onPick">
+      <view class="row">
+        <text class="row-label">职业</text>
+        <view class="row-right">
+          <text class="row-value">{{form.occupation}}</text>
+          <text class="row-arrow">›</text>
+        </view>
+      </view>
+    </picker>
+
+    <picker mode="region" level="sub-district" value="{{regionArray}}" bindchange="onRegionChange">
+      <view class="row">
+        <text class="row-label">所在地区<text class="req">*</text></text>
+        <view class="row-right">
+          <text class="row-value" wx:if="{{form.region}}">{{form.region}}</text>
+          <text class="row-value muted" wx:else>请选择省-市-区-街道</text>
+          <text class="row-arrow">›</text>
+        </view>
+      </view>
+    </picker>
+
+    <view class="row">
+      <text class="row-label">详细地址<text class="req">*</text></text>
+      <input class="row-input" value="{{form.address}}" data-field="address" bindinput="onInput" placeholder="请输入详细地址（必填）" placeholder-class="ph" />
+    </view>
+
+    <view class="row last">
+      <text class="row-label">工作单位</text>
+      <input class="row-input" value="{{form.company}}" data-field="company" bindinput="onInput" placeholder="请输入工作单位" placeholder-class="ph" />
+    </view>
+  </view>
+
+  <view class="footer-space"></view>
+  <view class="submit-bar">
+    <view class="submit-btn" bindtap="submit">提交</view>
+  </view>
+</view>

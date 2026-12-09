@@ -1,0 +1,386 @@
+<view class="container">
+  <!-- ============ 首页 ============ -->
+  <block wx:if="{{activePanel === 'reg'}}">
+    <view class="top-bar">
+      <view class="top-title">普惠互联网医院</view>
+      <view class="top-sub">在线预约挂号 · 在线问诊 · 门诊缴费 · 智能分诊</view>
+    </view>
+    <!-- 就诊卡大卡片 -->
+    <view class="card-big" wx:if="{{patientProfile && patientProfile.cardNo}}">
+      <view class="card-big-main">
+        <view class="card-big-title">
+          <text class="card-big-name">{{patientProfile.name}}</text>
+          <text class="card-big-meta" wx:if="{{profileMeta}}">{{profileMeta}}</text>
+        </view>
+        <view class="card-big-row">
+          <view class="card-switch" bindtap="switchPatient">⇄ 切换</view>
+          <text class="card-big-no">门诊号：{{patientProfile.cardNo}}</text>
+        </view>
+      </view>
+      <view class="card-big-qr" data-cardno="{{patientProfile.cardNo}}" catchtap="openQr">
+        <view class="qr-icon">
+          <view class="qr-corner tl"></view>
+          <view class="qr-corner tr"></view>
+          <view class="qr-corner bl"></view>
+          <view class="qr-block b1"></view>
+          <view class="qr-block b2"></view>
+        </view>
+        <text class="qr-text">出示就诊码</text>
+      </view>
+    </view>
+    <view class="card-big card-big-empty" wx:else bindtap="goBindCard">
+      <text class="card-big-empty-text">+ 绑定就诊卡</text>
+    </view>
+    <view class="auth-bar auth-bar-plain">
+      <text class="auth-text" wx:if="{{user && user.token}}">{{user.login_type === 'wechat' ? '🟢 微信已授权 (' + user.nickname + ')' : '📱 手机已绑定 (' + (user.masked_phone || user.phone) + ')'}}</text>
+      <text class="auth-text" wx:else>⚠️ 未登录账号（挂号需先授权微信或手机）</text>
+      <view class="auth-btn" wx:if="{{!user || !user.token}}" bindtap="handleAuthClick">立即登录</view>
+    </view>
+    <!-- 四大金刚入口 -->
+    <view class="grid-4">
+      <view class="grid-item" bindtap="goBooking">
+        <view class="icon-box c-green">挂</view>
+        <text class="grid-text">预约挂号</text>
+      </view>
+      <view class="grid-item" bindtap="goConsult">
+        <view class="icon-box c-blue">问</view>
+        <text class="grid-text">在线问诊</text>
+      </view>
+      <view class="grid-item" data-panel="pay" bindtap="switchPanel">
+        <view class="icon-box c-orange">¥</view>
+        <text class="grid-text">门诊缴费</text>
+      </view>
+      <view class="grid-item" data-panel="triage" bindtap="switchPanel">
+        <view class="icon-box c-purple">导</view>
+        <text class="grid-text">智能分诊</text>
+      </view>
+    </view>
+    <view class="entry-tip">点击「预约挂号」进入独立页面，按「选择科室 → 选择医生与号源 → 确认挂号」完成预约</view>
+  </block>
+  <!-- ============ 导诊 ============ -->
+  <block wx:elif="{{activePanel === 'guide'}}">
+    <view class="panel-head">
+      <text class="panel-title">导诊</text>
+      <text class="panel-sub">共 {{guideCards.length}} 条就诊记录</text>
+    </view>
+    <view class="guide-card" wx:for="{{guideCards}}" wx:key="order_id">
+      <view class="guide-head">
+        <view class="guide-avatar">👩</view>
+        <text class="guide-patient">{{item.patient}}</text>
+        <text class="guide-type">{{item.visitType}}</text>
+      </view>
+      <view class="guide-body">
+        <view class="guide-date-row">
+          <view class="guide-no">
+            <text class="guide-no-num">{{item.guideNo}}</text>
+            <text class="guide-no-label">诊号</text>
+          </view>
+          <view class="guide-date">
+            <text class="guide-date-text">{{item.dateText}} {{item.weekdayText}}</text>
+            <text class="guide-time-text">{{item.timeRange}}</text>
+          </view>
+        </view>
+        <view class="guide-divider"></view>
+        <view class="guide-row">
+          <text class="guide-label">医生</text>
+          <text class="guide-value">{{item.doctor}}{{item.title ? ' · ' + item.title : ''}}</text>
+        </view>
+        <view class="guide-row">
+          <text class="guide-label">科室</text>
+          <text class="guide-value">{{item.dept}}</text>
+        </view>
+        <view class="guide-row">
+          <text class="guide-label">医院</text>
+          <text class="guide-value">{{item.hospital}}</text>
+        </view>
+        <view class="guide-row">
+          <text class="guide-label">状态</text>
+          <text class="guide-value">{{item.status}} · {{item.paid ? '已支付 ¥' + item.fee : '待支付 ¥' + item.fee}}</text>
+        </view>
+      </view>
+      <view class="guide-actions">
+        <button wx:if="{{!item.paid && item.local}}" class="btn-primary btn-sm" data-order="{{item.order_id}}" bindtap="payBill" data-id="">去支付</button>
+        <button wx:if="{{item.paid && item.local}}" class="btn-danger btn-sm" data-order="{{item.order_id}}" bindtap="refundOrder">退号退费</button>
+        <text wx:if="{{!item.local}}" class="guide-tip">由医院系统管理，退号请到院办理</text>
+      </view>
+    </view>
+    <view wx:if="{{guideCards.length === 0}}" class="empty-tip">
+      暂无就诊记录，完成预约挂号后将在这里显示日期、时间、医生、科室与医院
+    </view>
+    <button wx:if="{{guideCards.length === 0}}" class="btn-primary btn-full" data-panel="reg" bindtap="switchPanel">去预约挂号</button>
+  </block>
+  <!-- ============ 消息 ============ -->
+  <block wx:elif="{{activePanel === 'msg'}}">
+    <view class="msg-panel {{chatOpen ? 'msg-panel-chat' : ''}}">
+      <view class="panel-head {{chatOpen ? 'panel-head-back' : ''}}">
+        <view class="panel-back" wx:if="{{chatOpen}}" bindtap="closeChat">‹</view>
+        <text class="panel-title">消息 ({{msgUnread}})</text>
+      </view>
+    <!-- 消息列表：就医消息 + 在线问诊会话 -->
+    <block wx:if="{{!chatOpen}}">
+      <view class="msg-card" bindtap="goMedicalList">
+        <view class="msg-icon">＋</view>
+        <view class="msg-main">
+          <view class="msg-title-row">
+            <text class="msg-title">就医消息</text>
+            <text class="msg-top-tag">已置顶</text>
+          </view>
+          <text class="msg-preview">{{medicalPreview}}</text>
+        </view>
+        <view class="msg-side">
+          <text class="msg-time">{{medicalTime}}</text>
+          <text class="msg-count">{{medicalMessages.length}}</text>
+        </view>
+      </view>
+
+      <view class="sec-title session-title">
+        <text class="sec-title-text">在线问诊</text>
+        <text class="sec-sub">{{consultSessions.length}} 个会话</text>
+      </view>
+      <view class="chat-session" wx:for="{{consultSessions}}" wx:key="key" data-index="{{index}}" bindtap="openSession">
+        <view class="session-avatar {{item.online ? 'online' : ''}}">{{item.avatar}}</view>
+        <view class="session-main">
+          <view class="session-top">
+            <text class="session-name">{{item.name}}</text>
+            <text class="session-time">{{item.time}}</text>
+          </view>
+          <view class="session-bottom">
+            <text class="session-sub">{{item.sub}}</text>
+            <text class="session-status {{item.online ? 'st-online' : ''}}">{{item.status}}</text>
+          </view>
+          <text class="session-preview">{{item.preview}}</text>
+        </view>
+      </view>
+      <view class="empty-tip" wx:if="{{consultSessions.length === 0}}">暂无在线问诊会话，挂号时选择「在线问诊」后将在此生成会话</view>
+      <view class="list-end">没有更多了</view>
+    </block>
+    <!-- 在线问诊会话 -->
+    <block wx:else>
+      <view class="section chat-section">
+        <view class="sec-title">
+          <text class="sec-title-text">{{chatDoctor}}</text>
+          <text class="badge {{chatState === 'accepted' ? 'b-ok' : 'b-none'}}">{{chatStateText}}</text>
+        </view>
+        <view class="accept-tip" wx:if="{{chatState === 'pending'}}">
+          <view class="accept-tip-main">
+            <text class="accept-tip-title">医生正在查看您的问诊单</text>
+            <text class="accept-tip-desc">可先发送症状描述与检查图片，医生接诊后会尽快回复，页面每 5 秒自动刷新接诊状态</text>
+          </view>
+          <button class="btn-ghost btn-sm" bindtap="refreshAcceptState">刷新状态</button>
+        </view>
+        <view class="accept-tip accept-tip-warn" wx:elif="{{chatState === 'finished'}}">
+          <view class="accept-tip-main">
+            <text class="accept-tip-title">本次问诊已结束</text>
+            <text class="accept-tip-desc">在线问诊自支付起 48 小时内有效，到期后自动关闭。如需继续咨询，请重新发起在线问诊</text>
+          </view>
+        </view>
+        <scroll-view class="chat-box chat-box-flex" scroll-y="true" scroll-into-view="{{scrollInto}}" scroll-with-animation="true">
+          <view id="msg-{{index}}" class="msg-row {{item.sender === 'patient' ? 'row-pat' : 'row-doc'}}" wx:for="{{consult.messages}}" wx:key="key">
+            <view class="msg {{item.sender === 'patient' ? 'msg-pat' : 'msg-doc'}}">
+              <image wx:if="{{item.type === 'image' && item.image}}" class="chat-img" src="{{item.image}}" mode="aspectFill" data-src="{{item.image}}" bindtap="previewConsultImg" />
+              <view wx:else>{{item.text}}</view>
+              <view class="msg-time">{{item.time}}</view>
+            </view>
+          </view>
+        </scroll-view>
+        <view class="chat-input-row">
+          <view class="img-btn {{!chatSendable ? 'img-btn-disabled' : ''}}" bindtap="chooseAndSendImage">📷</view>
+          <input class="chat-input" disabled="{{!chatSendable}}" value="{{msgInput}}" bindinput="onInputMsg" placeholder="{{chatState === 'pending' ? '描述症状或上传检查单，医生接诊后会尽快回复' : (chatState === 'finished' ? '本次问诊已结束' : '输入症状描述或追问医生...')}}" confirm-type="send" bindconfirm="sendConsult" />
+          <button class="btn-primary btn-send {{canSubmit ? 'btn-send-on' : ''}}" bindtap="sendConsult">发送</button>
+        </view>
+      </view>
+    </block>
+    </view>
+  </block>
+  <!-- ============ 我的 ============ -->
+  <block wx:elif="{{activePanel === 'mine'}}">
+    <!-- 个人信息头部 -->
+    <view class="profile-head">
+      <view class="profile-main">
+        <view class="profile-avatar">{{patientProfile.avatarChar || '患'}}</view>
+        <view class="profile-info">
+          <text class="profile-name">{{patientProfile.name || '未绑定就诊人'}}</text>
+          <text class="profile-phone">{{maskedPhone || '未登录账号'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 就诊卡（大卡片） -->
+    <view class="card-big" wx:for="{{myCards}}" wx:key="cardNo">
+      <view class="card-big-main">
+        <view class="card-big-title">
+          <text class="card-big-name">{{item.name}}</text>
+          <text class="card-big-meta" wx:if="{{item.metaText}}">{{item.metaText}}</text>
+          <text class="card-big-current" wx:if="{{item.current}}">当前</text>
+        </view>
+        <view class="card-big-row">
+          <view class="card-switch" data-cardno="{{item.cardNo}}" catchtap="switchCard">⇄ 切换</view>
+          <text class="card-big-no">门诊号：{{item.cardNo}}</text>
+        </view>
+      </view>
+      <view class="card-big-qr" data-cardno="{{item.cardNo}}" catchtap="openQr">
+        <view class="qr-icon">
+          <view class="qr-corner tl"></view>
+          <view class="qr-corner tr"></view>
+          <view class="qr-corner bl"></view>
+          <view class="qr-block b1"></view>
+          <view class="qr-block b2"></view>
+        </view>
+        <text class="qr-text">出示就诊码</text>
+      </view>
+    </view>
+
+    <view class="mine-card-empty" wx:if="{{!myCards.length}}" bindtap="goBindCard">
+      <text class="mine-empty-title">尚未绑定就诊卡</text>
+      <text class="mine-empty-sub">绑定后可使用预约挂号、在线问诊与门诊缴费</text>
+    </view>
+    <view class="mine-add" bindtap="goBindCard">+ 添加就诊人（绑定就诊卡）</view>
+
+    <view class="mine-section">
+
+      <view class="mine-row" bindtap="goRegList">
+        <view class="mine-row-icon c-green">挂</view>
+        <text class="mine-row-name">挂号记录</text>
+        <text class="mine-row-arrow">›</text>
+      </view>
+      <view class="mine-row" bindtap="goBillList">
+        <view class="mine-row-icon c-orange">¥</view>
+        <text class="mine-row-name">缴费记录</text>
+        <text class="mine-row-arrow">›</text>
+      </view>
+      <view class="mine-row" bindtap="goConsultList">
+        <view class="mine-row-icon c-blue">问</view>
+        <text class="mine-row-name">问诊订单</text>
+        <text class="mine-row-arrow">›</text>
+      </view>
+      <view class="mine-row" bindtap="goMedicalList">
+        <view class="mine-row-icon c-purple">信</view>
+        <text class="mine-row-name">就医消息</text>
+        <text class="mine-row-arrow">›</text>
+      </view>
+      <view class="mine-row" bindtap="goPatientCard">
+        <view class="mine-row-icon c-teal">卡</view>
+        <text class="mine-row-name">电子就诊卡</text>
+        <text class="mine-row-arrow">›</text>
+      </view>
+      <view class="mine-row" bindtap="goPatientManage">
+        <view class="mine-row-icon c-gray">人</view>
+        <text class="mine-row-name">就诊人管理</text>
+        <text class="mine-row-arrow">›</text>
+      </view>
+      <view class="mine-row mine-row-last" bindtap="goSettings">
+        <view class="mine-row-icon c-gray">设</view>
+        <text class="mine-row-name">设置</text>
+        <text class="mine-row-arrow">›</text>
+      </view>
+    </view>
+  </block>
+
+  <!-- ============ 门诊缴费 ============ -->
+  <block wx:elif="{{activePanel === 'pay'}}">
+    <view class="panel-head panel-head-back">
+      <text class="panel-back" data-panel="reg" bindtap="switchPanel">‹</text>
+      <text class="panel-title">门诊缴费</text>
+    </view>
+    <view class="section">
+      <view class="sec-title">
+        <text class="sec-title-text">门诊处方与检查缴费</text>
+        <text class="sec-sub">支持医保/自费</text>
+      </view>
+      <view class="report-card bill-row" wx:for="{{bills}}" wx:key="bill_id">
+        <view class="bill-info">
+          <view class="bill-title">{{item.title}}</view>
+          <view class="bill-meta">{{item.dept}} · {{item.time}}{{item.note ? ' · ' + item.note : ''}} · <text class="bold">¥{{item.amount}}</text></view>
+        </view>
+        <view class="bill-actions" wx:if="{{item.status === '待缴费'}}">
+          <button class="btn-primary btn-sm" data-id="{{item.bill_id}}" data-order="{{item.order_id}}" bindtap="payBill">{{item.order_id ? '去支付' : '立即缴费'}}</button>
+          <button wx:if="{{item.order_id}}" class="btn-ghost btn-sm" data-order="{{item.order_id}}" bindtap="cancelBill">取消订单</button>
+        </view>
+        <text wx:elif="{{item.status === '已缴费'}}" class="badge b-ok">已缴费</text>
+        <text wx:else class="badge b-none">已取消</text>
+      </view>
+      <view wx:if="{{!bills || bills.length === 0}}" class="empty-tip">暂无待缴费或已缴费账单，请先完成预约挂号</view>
+    </view>
+  </block>
+  <!-- ============ 智能分诊 ============ -->
+  <block wx:elif="{{activePanel === 'triage'}}">
+    <view class="panel-head panel-head-back">
+      <text class="panel-back" data-panel="reg" bindtap="switchPanel">‹</text>
+      <text class="panel-title">智能分诊</text>
+    </view>
+    <view class="section">
+      <view class="sec-title">
+        <text class="sec-title-text">AI 智能症状导诊</text>
+        <text class="badge b-ok">规则引擎分诊</text>
+      </view>
+      <view class="tag-list">
+        <view class="sym-tag" wx:for="{{['胸闷心悸','腹痛反酸','关节腰痛','皮肤过敏']}}" wx:key="*this" data-sym="{{item}}" bindtap="quickTriage">{{item}}</view>
+      </view>
+      <view class="chat-input-row">
+        <input class="chat-input" value="{{triageInput}}" bindinput="onTriageInput" placeholder="或输入具体症状，如：昨晚开始胃痛..." />
+        <button class="btn-primary" bindtap="submitTriage">分诊</button>
+      </view>
+      <view class="report-card triage-box" wx:if="{{triageResult}}">
+        <view class="rpt-header">
+          <text class="rpt-title" style="color:#0f766e">推荐：{{triageResult.dept}}（{{triageResult.doctor}}）</text>
+          <button class="btn-primary btn-sm" data-dept="{{triageResult.dept}}" data-doctor="{{triageResult.doctor}}" bindtap="bookFromTriage">一键挂号</button>
+        </view>
+        <view class="conclusion"><text class="bold">导诊建议：</text>{{triageResult.tip}}</view>
+      </view>
+    </view>
+  </block>
+  <!-- 底部导航栏 -->
+  <view class="tab-bar" wx:if="{{activePanel !== 'pay' && activePanel !== 'triage'}}">
+    <view class="tab-item {{activePanel === 'reg' ? 'active' : ''}}" data-panel="reg" bindtap="switchPanel">
+      <view class="tab-icon icon-home"></view>
+      <text class="tab-text">首页</text>
+    </view>
+    <view class="tab-item {{activePanel === 'guide' ? 'active' : ''}}" data-panel="guide" bindtap="switchPanel">
+      <view class="tab-icon icon-guide"></view>
+      <text class="tab-text">导诊</text>
+    </view>
+    <view class="tab-item {{activePanel === 'msg' ? 'active' : ''}}" data-panel="msg" bindtap="switchPanel">
+      <view class="tab-icon icon-msg"></view>
+      <text class="tab-text">消息</text>
+    </view>
+    <view class="tab-item {{activePanel === 'mine' ? 'active' : ''}}" data-panel="mine" bindtap="switchPanel">
+      <view class="tab-icon icon-mine"></view>
+      <text class="tab-text">我的</text>
+    </view>
+  </view>
+  <!-- 微信授权 / 手机号登录弹窗 -->
+  <view class="modal-mask" wx:if="{{showLoginModal}}">
+    <view class="modal-box">
+      <view class="modal-title">患者账号登录 / 实名绑定</view>
+      <view class="modal-sub">根据互联网医院实名制要求，预约挂号与缴费前请先授权微信号或绑定手机号</view>
+      <button class="btn-wx" bindtap="loginWechat">🟢 微信认证授权登录</button>
+      <view class="wx-hint">授权后可同步微信昵称，用于生成实名就诊人档案</view>
+      <view class="divider">—— 或使用手机号验证码登录 ——</view>
+      <input class="form-input" type="number" maxlength="11" value="{{phoneInput}}" bindinput="onPhoneInput" placeholder="请输入11位手机号（如 13800138000）" />
+      <view class="form-row">
+        <input class="form-input code-input" type="number" maxlength="6" value="{{codeInput}}" bindinput="onCodeInput" placeholder="请输入短信验证码" />
+        <button class="btn-primary btn-code {{codeCountdown > 0 ? 'btn-disabled' : ''}}" bindtap="sendSmsTip">{{codeCountdown > 0 ? codeCountdown + 's 后重发' : '获取验证码'}}</button>
+      </view>
+      <view class="code-hint" wx:if="{{codeVisible}}">测试验证码：<text class="code-num">{{smsCode}}</text>，{{codeCountdown}} 秒后失效</view>
+      <button class="btn-primary btn-full" bindtap="loginPhone">手机号登录并继续</button>
+      <view class="modal-close" bindtap="closeLogin">暂不登录，先逛逛</view>
+    </view>
+  </view>
+  <!-- 就诊码弹窗 -->
+  <view class="modal-mask" wx:if="{{showQrModal}}" catchtap="closeQr">
+    <view class="qr-modal" catchtap="noop">
+      <view class="qr-modal-head">
+        <text class="qr-modal-title">{{qrCard.name}}</text>
+        <text class="qr-modal-close" catchtap="closeQr">✕</text>
+      </view>
+      <canvas type="2d" id="barCanvas" class="qr-bar"></canvas>
+      <canvas type="2d" id="qrCanvas" class="qr-code {{qrSizeKey === 'l' ? 'qr-code-l' : (qrSizeKey === 's' ? 'qr-code-s' : 'qr-code-m')}}"></canvas>
+      <text class="qr-modal-no">门诊号：{{qrCard.cardNo}}</text>
+      <view class="qr-size-row">
+        <text class="qr-size {{qrSizeKey === 'l' ? 'qr-size-on' : ''}}" data-size="l" catchtap="changeQrSize">大</text>
+        <text class="qr-size {{qrSizeKey === 'm' ? 'qr-size-on' : ''}}" data-size="m" catchtap="changeQrSize">中</text>
+        <text class="qr-size {{qrSizeKey === 's' ? 'qr-size-on' : ''}}" data-size="s" catchtap="changeQrSize">小</text>
+      </view>
+    </view>
+  </view>
+</view>

@@ -5,7 +5,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 @Data
-@ApiModel(description = "OrderCountQueryVo")
+@ApiModel(description = "预约统计查询条件")
 public class OrderCountQueryVo {
 	
 	@ApiModelProperty(value = "医院编号")
@@ -18,5 +18,7 @@ public class OrderCountQueryVo {
 	private String reserveDateBegin;
 	private String reserveDateEnd;
 
-}
+	@ApiModelProperty(value = "统计维度：date 按日期（默认）、hos 按医院、dep 按科室、title 按职称")
+	private String dimension;
 
+}

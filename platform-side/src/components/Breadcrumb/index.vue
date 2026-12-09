@@ -34,10 +34,12 @@ export default {
         }
       })
       const first = matched[0]
-      if (first && first.name !== 'dashboard') {
-        matched = [{ path: '/dashboard', meta: { title: 'Dashboard' }}].concat(matched)
+      if (first && first.name.toLowerCase() !== 'dashboard') {
+        matched = [{ path: '/dashboard', meta: { title: '运营看板' }}].concat(matched)
       }
-      this.levelList = matched
+      this.levelList = matched.filter((item, index) => {
+        return index === 0 || item.meta.title !== matched[index - 1].meta.title
+      })
     },
     pathCompile(path) {
       // To solve this problem https://github.com/PanJiaChen/vue-element-admin/issues/561

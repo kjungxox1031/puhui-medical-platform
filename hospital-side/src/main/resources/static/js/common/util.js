@@ -336,32 +336,34 @@ ajax = {
 			dataType : "json",
 			success : function(data) {
 				console.log(data);
-				var status = data.status;
-				var status = data.status;
-				if(status === 500 && typeof errorCallback !== 'function'){opt.alert(data.message);}
-				else if(status === 208){
-					console.log('用户尚未登录，请重新登录后在操作.');
-					//alert('用户尚未登录，请重新登录后在操作.');
-					//如果是登录页面
-					window.location.href = config.basePath+'/acl/login';
-				}
-				
+				// 后端 Result 使用 code 字段，这里兼容历史接口的 status 字段
+				var status = (data.status !== undefined && data.status !== null) ? data.status : data.code;
 				if(status === 200){
 					if(typeof successCallback == 'function'){
 						successCallback(data);
 					}
+					return;
 				}
-
-				if(typeof errorCallback == 'function' && status!=200){
-					errorCallback(data);
+				if(status === 208){
+					console.log('用户尚未登录，请重新登录后在操作.');
+					//如果是登录页面
+					window.location.href = config.basePath+'/acl/login';
+					return;
 				}
-
-			},
-			error : function(data) {
-				console.log(data);
-				console.log('服务器繁忙,请稍后!');
 				if(typeof errorCallback == 'function'){
 					errorCallback(data);
+				} else {
+					opt.alert(data.message || '请求失败，请稍后重试');
+				}
+			},
+			error : function(xhr) {
+				console.log(xhr);
+				var res = xhr.responseJSON;
+				var msg = (res && res.message) || '服务器繁忙，请稍后重试';
+				if(typeof errorCallback == 'function'){
+					errorCallback({ code: xhr.status, message: msg });
+				} else {
+					opt.alert(msg);
 				}
 			}
 		});
@@ -383,34 +385,35 @@ ajax = {
 			dataType : "json",
 			success : function(data) {
 				console.log(data);
-				var status = data.status;
-				if(status === 500){
-                    opt.alert(data.message);
-				} else if(status === 208){
-					console.log('用户尚未登录，请重新登录后在操作.');
-					window.location.href = config.basePath+'/acl/login';
-				}
-				
+				// 后端 Result 使用 code 字段，这里兼容历史接口的 status 字段
+				var status = (data.status !== undefined && data.status !== null) ? data.status : data.code;
 				if(status === 200){
 					if(typeof successCallback == 'function'){
 						successCallback(data);
 					}
+					return;
 				}
-
-				if(typeof errorCallback == 'function' && status!=200){
-				
-					errorCallback(data);
+				if(status === 208){
+					console.log('用户尚未登录，请重新登录后在操作.');
+					window.location.href = config.basePath+'/acl/login';
+					return;
 				}
-			},
-			error : function(data) {
-				console.log(data);
-				console.log('服务器繁忙,请稍后!');
 				if(typeof errorCallback == 'function'){
 					errorCallback(data);
+				} else {
+					opt.alert(data.message || '请求失败，请稍后重试');
+				}
+			},
+			error : function(xhr) {
+				console.log(xhr);
+				var res = xhr.responseJSON;
+				var msg = (res && res.message) || '服务器繁忙，请稍后重试';
+				if(typeof errorCallback == 'function'){
+					errorCallback({ code: xhr.status, message: msg });
+				} else {
+					opt.alert(msg);
 				}
 			}
 		});
 	}
 };
-
-

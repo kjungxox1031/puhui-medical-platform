@@ -47,20 +47,20 @@ public class Swagger2Config {
     private ApiInfo webApiInfo(){
 
         return new ApiInfoBuilder()
-                .title("网站-API文档")
-                .description("本文档描述了网站微服务接口定义")
+                .title("预约挂号平台-用户端接口文档")
+                .description("本文档描述患者端（公众号/小程序）使用的接口，包括登录认证、医院与科室查询、排班号源、预约下单、微信支付、就诊人与问诊服务")
                 .version("1.0")
-                .contact(new Contact("atguigu", "http://atguigu.com", "493211102@qq.com"))
+                .contact(new Contact("预约挂号平台-用户端技术组", "http://atguigu.com", "493211102@qq.com"))
                 .build();
     }
 
     private ApiInfo adminApiInfo(){
 
         return new ApiInfoBuilder()
-                .title("后台管理系统-API文档")
-                .description("本文档描述了后台管理系统微服务接口定义")
+                .title("预约挂号平台-运营后台接口文档")
+                .description("本文档描述运营管理后台使用的接口，包括医院与科室管理、医生与排班管理、预约订单、用户与实名认证审核、数据字典、公告与数据统计")
                 .version("1.0")
-                .contact(new Contact("atguigu", "http://atguigu.com", "49321112@qq.com"))
+                .contact(new Contact("预约挂号平台-运营后台技术组", "http://atguigu.com", "49321112@qq.com"))
                 .build();
     }
 

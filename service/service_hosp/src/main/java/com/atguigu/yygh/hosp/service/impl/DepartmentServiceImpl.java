@@ -257,6 +257,74 @@ public class DepartmentServiceImpl implements DepartmentService {
         return new ArrayList<>(scheduleMap.values());
     }
 
+    @Override
+    public List<Map<String, Object>> findDoctorList(String hoscode, String depcode, String keyword) {
+        List<Doctor> doctorList = StringUtils.isEmpty(depcode)
+                ? doctorRepository.findDoctorByHoscode(hoscode)
+                : doctorRepository.findDoctorByHoscodeAndDepcode(hoscode, depcode);
+        doctorList.sort((a, b) -> Integer.compare(
+                a.getSort() == null ? Integer.MAX_VALUE : a.getSort(),
+                b.getSort() == null ? Integer.MAX_VALUE : b.getSort()));
+
+        Department departmentQuery = new Department();
+        departmentQuery.setHoscode(hoscode);
+        Map<String, String> depNameMap = departmentRepository.findAll(Example.of(departmentQuery)).stream()
+                .filter(department -> !StringUtils.isEmpty(department.getDepcode()))
+                .collect(Collectors.toMap(Department::getDepcode, Department::getDepname, (o1, o2) -> o1));
+
+        Map<String, Map<String, Map<String, Object>>> scheduleCache = new LinkedHashMap<>();
+
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Doctor doctor : doctorList) {
+            if (doctor.getStatus() != null && doctor.getStatus() == 0) {
+                continue;
+            }
+            String docDepcode = doctor.getDepcode();
+            String docDepname = depNameMap.get(docDepcode);
+            if (!StringUtils.isEmpty(keyword)) {
+                String kw = keyword.trim();
+                boolean hit = (doctor.getDocname() != null && doctor.getDocname().contains(kw))
+                        || (docDepname != null && docDepname.contains(kw))
+                        || (doctor.getSkill() != null && doctor.getSkill().contains(kw))
+                        || (doctor.getTitle() != null && doctor.getTitle().contains(kw));
+                if (!hit) {
+                    continue;
+                }
+            }
+
+            Map<String, Object> scheduleInfo = null;
+            if (!StringUtils.isEmpty(docDepcode)) {
+                Map<String, Map<String, Object>> depSchedule = scheduleCache.get(docDepcode);
+                if (depSchedule == null) {
+                    depSchedule = aggregateSchedule(hoscode, docDepcode);
+                    scheduleCache.put(docDepcode, depSchedule);
+                }
+                scheduleInfo = depSchedule.get(doctor.getDocname());
+            }
+
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("docname", doctor.getDocname());
+            item.put("title", StringUtils.isEmpty(doctor.getTitle()) ? "医师" : doctor.getTitle());
+            item.put("depcode", docDepcode);
+            item.put("depname", docDepname);
+            item.put("skill", doctor.getSkill());
+            item.put("intro", doctor.getIntro());
+            item.put("avatar", doctor.getAvatar());
+            item.put("amount", doctor.getAmount());
+            item.put("availableNumber", scheduleInfo == null ? 0 : scheduleInfo.get("availableNumber"));
+            item.put("workDate", scheduleInfo == null ? null : scheduleInfo.get("workDate"));
+            item.put("serviceCount", scheduleInfo == null || scheduleInfo.get("totalNumber") == null
+                    ? 0 : scheduleInfo.get("totalNumber"));
+
+            int seed = Math.abs((doctor.getDocname() == null ? "" : doctor.getDocname()).hashCode());
+            item.put("rating", String.format("%.1f", 4.8 + (seed % 3) / 10.0));
+            item.put("waitMinutes", 8 + seed % 10);
+
+            result.add(item);
+        }
+        return result;
+    }
+
     //按医生姓名聚合排班，统计累计放号量、剩余号源以及最近出诊日期
     private Map<String, Map<String, Object>> aggregateSchedule(String hoscode, String depcode) {
         List<Schedule> scheduleList = scheduleRepository.findScheduleByHoscodeAndDepcode(hoscode, depcode);

@@ -60,6 +60,18 @@ public interface ConsultationService {
     void removeById(String id);
 
     /**
+     * 接诊：待接诊的问诊单转为问诊中
+     * @param id
+     */
+    void accept(String id);
+
+    /**
+     * 统计待接诊的问诊单数量（用于运营看板提示）
+     * @return
+     */
+    long countPending();
+
+    /**
      * 分页查询当前用户的问诊记录
      * @param page 当前页码
      * @param limit 每页记录数

@@ -1,0 +1,31 @@
+<view class="page">
+  <view class="card" wx:for="{{list}}" wx:key="key" data-key="{{item.key}}" bindtap="openDetail">
+    <view class="card-head">
+      <view class="doc-avatar">{{item.avatarChar}}</view>
+      <view class="doc-main">
+        <text class="doc-name">{{item.name}}</text>
+        <text class="doc-sub">{{item.hospital}}  {{item.dept}}</text>
+      </view>
+      <text class="status status-{{item.statusType}}">{{item.statusText}}</text>
+    </view>
+    <view class="info-box">
+      <view class="info-line">
+        <text class="info-label">就诊人：</text>
+        <text class="info-value">{{item.patient}}</text>
+      </view>
+      <view class="info-line">
+        <text class="info-label">金额合计：</text>
+        <text class="info-value">{{item.amount}}</text>
+      </view>
+      <view class="info-line">
+        <text class="info-label">下单时间：</text>
+        <text class="info-value">{{item.timeText}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:if="{{!list.length}}">
+    <text class="empty-text">暂无问诊记录</text>
+    <view class="btn-primary" bindtap="goConsult">去在线问诊</view>
+  </view>
+</view>

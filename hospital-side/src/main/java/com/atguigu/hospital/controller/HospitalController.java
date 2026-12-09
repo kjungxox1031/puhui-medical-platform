@@ -4,6 +4,7 @@ import com.atguigu.hospital.service.ApiService;
 import com.atguigu.hospital.service.HospitalService;
 import com.atguigu.hospital.util.*;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
@@ -24,7 +25,7 @@ import java.util.Map;
  * @author qy
  *
  */
-@Api(tags = "医院管理接口")
+@Api(tags = "医院端-订单接口（平台→医院）", description = "平台调用医院端的订单接口：预约下单、更新支付状态、更新取消状态，医院端需校验签名")
 @RestController
 public class HospitalController {
 
@@ -39,6 +40,8 @@ public class HospitalController {
 	 * @param request
 	 * @return
 	 */
+	@ApiOperation(value = "预约下单", notes = "平台在用户下单后调用医院端此接口，form 参数需带签名 sign；验签失败返回 SIGN_ERROR。" +
+			"医院端校验号源与就诊人后返回成功标识，平台据此确认挂号结果")
 	@PostMapping("/order/submitOrder")
 	public Result AgreeAccountLendProject(HttpServletRequest request, HttpServletResponse response) {
 		try {
@@ -59,6 +62,7 @@ public class HospitalController {
 	 * @param request
 	 * @return
 	 */
+	@ApiOperation(value = "更新支付状态", notes = "用户支付成功后平台回调医院端同步订单支付状态，form 参数需带签名 sign；医院端据此把挂号单标记为已支付")
 	@PostMapping("/order/updatePayStatus")
 	public Result updatePayStatus(HttpServletRequest request, HttpServletResponse response) {
 		try {
@@ -79,6 +83,7 @@ public class HospitalController {
 	 * @param request
 	 * @return
 	 */
+	@ApiOperation(value = "更新取消预约状态", notes = "用户取消预约后平台回调医院端释放号源，form 参数需带签名 sign；医院端据此把挂号单标记为已取消并回收号源")
 	@PostMapping("/order/updateCancelStatus")
 	public Result updateCancelStatus(HttpServletRequest request, HttpServletResponse response) {
 		try {
@@ -94,4 +99,3 @@ public class HospitalController {
 		}
 	}
 }
-

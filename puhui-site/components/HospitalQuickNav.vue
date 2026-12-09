@@ -28,8 +28,6 @@
       return {
         items: [
           {key: 'booking', name: '预约挂号', icon: 'el-icon-date', url: '/hospital/'},
-          {key: 'department', name: '科室导航', icon: 'el-icon-menu', url: '/department/'},
-          {key: 'navigation', name: '医院导航', icon: 'el-icon-location-outline', url: '/hospital/navigation/'},
           {key: 'detail', name: '医院详情', icon: 'el-icon-office-building', url: '/hospital/detail/'},
           {key: 'notice', name: '预约须知', icon: 'el-icon-document', url: '/hospital/notice/'}
         ]

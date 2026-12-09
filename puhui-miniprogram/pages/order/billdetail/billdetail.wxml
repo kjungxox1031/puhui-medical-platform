@@ -1,0 +1,43 @@
+<view class="page" wx:if="{{detail}}">
+  <view class="patient-card">
+    <view class="p-avatar">{{detail.avatarChar}}</view>
+    <view class="p-main">
+      <text class="p-name">{{detail.patient}}</text>
+      <text class="p-no">登记号：{{detail.regNo}}</text>
+    </view>
+    <view class="p-toggle" bindtap="toggleMore">
+      <text class="p-toggle-text">{{expanded ? '收起信息' : '展示完整信息'}}</text>
+      <text class="p-toggle-arrow {{expanded ? 'p-arrow-up' : ''}}">⌄</text>
+    </view>
+  </view>
+
+  <view class="p-more" wx:if="{{expanded}}">
+    <view class="more-row" wx:for="{{detail.moreRows}}" wx:key="label">
+      <text class="more-label">{{item.label}}</text>
+      <text class="more-value">{{item.value}}</text>
+    </view>
+  </view>
+
+  <view class="rx-card">
+    <text class="rx-no">{{detail.rxNo}}</text>
+    <view class="rx-box">
+      <view class="rx-head">
+        <text class="rx-tag">{{detail.rxTag}}</text>
+        <text class="rx-title">{{detail.rxTitle}}</text>
+      </view>
+      <text class="rx-item">{{detail.itemName}}</text>
+      <view class="rx-foot">
+        <text class="rx-price">¥ {{detail.amount}}</text>
+        <text class="rx-qty">数量：{{detail.qty}}</text>
+      </view>
+    </view>
+    <view class="sum-row">
+      <text class="sum-label">金额总计</text>
+      <text class="sum-value">¥ {{detail.amount}}</text>
+    </view>
+    <view class="kv-row" wx:for="{{detail.orderRows}}" wx:key="label">
+      <text class="kv-label">{{item.label}}</text>
+      <text class="kv-value">{{item.value}}</text>
+    </view>
+  </view>
+</view>

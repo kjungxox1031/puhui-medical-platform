@@ -215,22 +215,7 @@
   }
 
   .bld-pin {
-    animation: pulse 1.4s infinite;
-  }
-
-  @keyframes pulse {
-    0% {
-      opacity: .9;
-      transform: scale(1);
-    }
-    70% {
-      opacity: .25;
-      transform: scale(1.6);
-    }
-    100% {
-      opacity: .9;
-      transform: scale(1);
-    }
+    opacity: .85;
   }
 
   .road-name {

@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: 后端编译与测试
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 JDK 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: maven
+
+      - name: 全量编译（父 reactor：common / model / service / service_client / service_gateway）
+        run: mvn -B -ntp -Dmaven.test.skip=true package
+
+      - name: 单元测试
+        run: mvn -B -ntp test -DfailIfNoTests=false
+
+      - name: hospital-side 独立编译（不在父 reactor 的 modules 中）
+        run: mvn -B -ntp -f hospital-side/pom.xml -Dmaven.test.skip=true package
+
+      - name: 校验产物齐全
+        run: |
+          set -e
+          jars=(
+            service_gateway/target/service_gateway-0.0.1-SNAPSHOT.jar
+            service/service_user/target/service_user-0.0.1-SNAPSHOT.jar
+            service/service_cmn/target/service-cmn.jar
+            service/service_hosp/target/service-hosp.jar
+            service/service_msm/target/service_msm-0.0.1-SNAPSHOT.jar
+            service/service_oss/target/service_oss-0.0.1-SNAPSHOT.jar
+            service/service_order/target/service_order-0.0.1-SNAPSHOT.jar
+            service/service_task/target/service_task-0.0.1-SNAPSHOT.jar
+            service/service_statistics/target/service_statistics-0.0.1-SNAPSHOT.jar
+            hospital-side/target/hospital-side.jar
+          )
+          for j in "${jars[@]}"; do
+            test -s "$j" || { echo "缺少产物: $j"; exit 1; }
+            echo "OK $j"
+          done
+
+  frontend:
+    name: 前端构建（${{ matrix.project }}）
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: platform-side
+            command: npm run build
+          - project: puhui-site
+            command: npm run generate
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 Node 22（webpack 4 需配合 --openssl-legacy-provider）
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: ${{ matrix.project }}/package-lock.json
+
+      - name: 安装依赖
+        working-directory: ${{ matrix.project }}
+        run: npm ci
+
+      - name: 构建
+        working-directory: ${{ matrix.project }}
+        env:
+          NODE_OPTIONS: --openssl-legacy-provider
+        run: ${{ matrix.command }}
+
+      - name: 校验产物
+        run: test -d "${{ matrix.project }}/dist" && ls -lh "${{ matrix.project }}/dist" | head -n 5
+
+  nginx-config:
+    name: Nginx 配置校验
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: nginx -t
+        run: |
+          docker run --rm \
+            --add-host puhui-service-gateway:127.0.0.1 \
+            --add-host puhui-hospital-side:127.0.0.1 \
+            -v "$PWD/deploy/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro" \
+            nginx:1.27-alpine nginx -t

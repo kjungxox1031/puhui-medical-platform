@@ -1,0 +1,73 @@
+<view class="page" wx:if="{{view}}">
+  <view class="status-head status-{{view.statusType}}">
+    <view class="status-row">
+      <view class="status-icon">{{view.statusIcon}}</view>
+      <text class="status-text">{{view.statusText}}</text>
+    </view>
+    <text class="status-sub">{{view.statusSub}}</text>
+  </view>
+
+  <view class="doctor-card" bindtap="openChat">
+    <view class="doc-avatar">{{view.avatarChar}}</view>
+    <view class="doc-main">
+      <view class="doc-title-row">
+        <text class="doc-name">{{view.doctor}}</text>
+        <text class="doc-tag" wx:if="{{view.expertTag}}">{{view.expertTag}}</text>
+      </view>
+      <text class="doc-sub">{{view.hospital}}  {{view.dept}}</text>
+    </view>
+    <text class="card-arrow">›</text>
+  </view>
+
+  <view class="info-card">
+    <text class="info-title">预约信息</text>
+    <view class="info-row">
+      <text class="info-label">问诊类型</text>
+      <text class="info-value">{{view.visitTypeText}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">预约时间：</text>
+      <text class="info-value">{{view.appointment}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">问诊人</text>
+      <text class="info-value">{{view.patient}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">证件号</text>
+      <text class="info-value">{{view.idCard}}</text>
+    </view>
+    <view class="info-row info-row-link" bindtap="openRecord">
+      <text class="info-label">病历</text>
+      <text class="card-arrow">›</text>
+    </view>
+  </view>
+
+  <view class="info-card">
+    <text class="info-title">订单信息</text>
+    <view class="info-row">
+      <text class="info-label">订单生成时间：</text>
+      <text class="info-value">{{view.createTime}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">订单编号：</text>
+      <text class="info-value">{{view.orderId}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">付款时间：</text>
+      <text class="info-value">{{view.payTime}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">付款方式：</text>
+      <text class="info-value">{{view.payWay}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">付款金额：</text>
+      <text class="info-value">{{view.amount}}元</text>
+    </view>
+  </view>
+
+  <view class="foot">
+    <view class="btn-main" bindtap="openChat">继续咨询</view>
+  </view>
+</view>

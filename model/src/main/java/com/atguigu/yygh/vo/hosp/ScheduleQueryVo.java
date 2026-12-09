@@ -7,7 +7,7 @@ import lombok.Data;
 import java.util.Date;
 
 @Data
-@ApiModel(description = "Schedule")
+@ApiModel(description = "排班查询条件")
 public class ScheduleQueryVo {
 	
 	@ApiModelProperty(value = "医院编号")
@@ -26,4 +26,3 @@ public class ScheduleQueryVo {
 	private Integer workTime;
 
 }
-

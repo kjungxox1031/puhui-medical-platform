@@ -18,7 +18,7 @@ import java.util.Date;
  * @author qy
  */
 @Data
-@ApiModel(description = "Patient")
+@ApiModel(description = "就诊人信息")
 @TableName("patient")
 public class Patient extends BaseEntity {
 	
@@ -101,4 +101,3 @@ public class Patient extends BaseEntity {
 	@TableField("status")
 	private String status;
 }
-

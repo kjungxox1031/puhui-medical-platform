@@ -1,0 +1,14 @@
+<view class="page">
+  <view class="msg-item" wx:for="{{msgs}}" wx:key="key" data-index="{{index}}" bindtap="openDetail">
+    <view class="msg-head">
+      <text class="msg-title">{{item.title}}</text>
+      <view class="msg-detail">
+        <view class="msg-dot" wx:if="{{!item.read}}"></view>
+        <text class="msg-detail-text">详情></text>
+      </view>
+    </view>
+    <text class="msg-desc">{{item.desc}}</text>
+    <text class="msg-time">{{item.time}}</text>
+  </view>
+  <view class="empty-tip" wx:if="{{!msgs.length}}">暂无就医消息，完成预约挂号后将在这里收到通知</view>
+</view>

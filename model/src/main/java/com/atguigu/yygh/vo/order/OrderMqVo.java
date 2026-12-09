@@ -8,7 +8,7 @@ import lombok.Data;
 import java.util.Date;
 
 @Data
-@ApiModel(description = "OrderMqVo")
+@ApiModel(description = "订单消息对象（下单成功后推送消息队列）")
 public class OrderMqVo {
 
 	@ApiModelProperty(value = "可预约数")
@@ -24,4 +24,3 @@ public class OrderMqVo {
 	private MsmVo msmVo;
 
 }
-

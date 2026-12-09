@@ -18,5 +18,11 @@
             <artifactId>rabbitMQ_util</artifactId>
             <version>0.0.1-SNAPSHOT</version>
         </dependency>
+        <!-- 公共配置（含 Swagger2Config，保证定时任务服务也提供接口文档） -->
+        <dependency>
+            <groupId>com.atguigu</groupId>
+            <artifactId>service_util</artifactId>
+            <version>0.0.1-SNAPSHOT</version>
+        </dependency>
     </dependencies>
 </project>

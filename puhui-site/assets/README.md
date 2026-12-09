@@ -1,9 +1,10 @@
-# ASSETS
+# assets
 
-This directory contains your un-compiled assets such as LESS, SASS, or JavaScript.
+需要经 webpack 处理的资源（CSS / 图片）。
 
-More information about the usage of this directory in the documentation:
-https://nuxtjs.org/guide/assets#webpacked
+| 目录 | 说明 |
+| --- | --- |
+| `css/` | 站点样式；`app.css` 等旧门户样式由 `tools/legacy-css-scope.js` 自动加 `.legacy-app` 前缀，避免污染移动端样式 |
+| `images/` | 打包图片（如 logo、网页版 banner） |
 
-**This directory is not required, you can delete it if you don't want to use it.**
-
+区别：放 `assets/` 的会被构建处理（可被重命名 / 压缩），放 `static/` 的原样拷贝。

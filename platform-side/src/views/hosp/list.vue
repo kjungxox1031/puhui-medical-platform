@@ -74,11 +74,17 @@
           <router-link :to="'/hospSet/hospital/schedule/'+scope.row.hoscode">
             <el-button type="primary" size="mini">排班</el-button>
           </router-link>
-          <el-button v-if="scope.row.status  ==  1" type="primary" size="mini" @click="updateStatus(scope.row.id,  0)">
-            下线
+          <el-button
+            v-if="canEditStatus && scope.row.status == 1"
+            type="primary"
+            size="mini"
+            @click="updateStatus(scope.row, 0)">下线
           </el-button>
-          <el-button v-if="scope.row.status  ==  0" type="danger" size="mini" @click="updateStatus(scope.row.id,  1)">
-            上线
+          <el-button
+            v-if="canEditStatus && scope.row.status == 0"
+            type="danger"
+            size="mini"
+            @click="updateStatus(scope.row, 1)">上线
           </el-button>
 
         </template>
@@ -101,6 +107,7 @@
 
 <script>
   import hospitalApi from '@/api/hosp'
+  import { hasStatusPermission } from '@/utils/permission'
 
   export default {
     data() {
@@ -114,6 +121,12 @@
         provinceList: [],
         cityList: [],
         districtList: []
+      }
+    },
+
+    computed: {
+      canEditStatus() {
+        return hasStatusPermission()
       }
     },
 
@@ -166,12 +179,24 @@
           this.cityList = response.data
         })
       },
-      updateStatus(id, status) {
-        hospitalApi.updateStatus(id, status)
-          .then(response => {
+      updateStatus(row, status) {
+        const actionText = status === 1 ? '上线' : '下线'
+        const tip = status === 1
+          ? '上线后该医院将对外展示，用户可正常预约挂号。'
+          : '下线后该医院将停止对外展示，用户无法预约挂号。'
+        this.$confirm(`确认${actionText}医院【${row.hosname}】吗？${tip}`, '操作确认', {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
+        }).then(() => {
+          return hospitalApi.updateStatus(row.id, status).then(() => {
+            this.$message.success('医院【' + row.hosname + '】已' + actionText)
             this.fetchData(this.page)
+          }).catch(() => {
+            this.$message.error('状态修改失败，请稍后重试')
           })
-      },
+        }).catch(() => {})
+      }
     }
   }
 </script>

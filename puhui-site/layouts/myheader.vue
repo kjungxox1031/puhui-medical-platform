@@ -3,7 +3,7 @@
     <div class="wrapper">
       <!-- logo -->
       <div class="left-wrapper v-link selected" @click="goHome">
-        <img style="width: 28px; height: 28px" src="~assets/images/logo.png">
+        <img style="width: 28px; height: 28px" src="~/assets/images/logo.png">
         <span class="text">普惠医疗挂号平台</span>
       </div>
       <!-- 搜索框 -->
@@ -63,6 +63,11 @@
               </el-form>
               <div class="send-button v-button" @click="btnClick()"> {{ dialogAtrr.loginBtn }}</div>
             </div>
+            <div class="bottom">
+              <div class="wechat-wrapper" @click="weixinLogin()"><span
+                class="iconfont icon">&#xe63c;</span></div>
+              <span class="third-text"> 微信扫码登录 </span>
+            </div>
           </div>
         </div>
         <!-- 手机登录 #end -->
@@ -86,7 +91,7 @@
         <div class="info-wrapper">
           <div class="code-wrapper">
             <div class="wechat-code-wrapper">
-              <img :src="qrImg" class="code-img" alt="公众号二维码" @error="qrImgError">
+              <img :src="qrImg" class="code-img" alt="公众号二维码">
               <div class="code-text"><span class="iconfont icon"></span>微信扫一扫关注</div>
               <div class="code-text">“快速预约挂号”</div>
             </div>
@@ -136,7 +141,7 @@
         qrImg: '/qrcode.png',
         dialogUserFormVisible: false,
         // 弹出层相关属性
-        dialogAtrr: defaultDialogAtrr,
+        dialogAtrr: {...defaultDialogAtrr},
 
         name: '' // 用户登录显示的名称
       }
@@ -234,19 +239,14 @@
           this.$message.error('请输入医院名称')
           return
         }
-        window.location.href = '/?hosname=' + encodeURIComponent(this.state)
+        window.location.href = '/portal?hosname=' + encodeURIComponent(this.state)
       },
       goHome() {
-        window.location.href = '/'
-      },
-      qrImgError() {
-        if (this.qrImg !== '/qrcode.svg') {
-          this.qrImg = '/qrcode.svg'
-        }
+        window.location.href = '/portal'
       },
       setCookies(name, token) {
-        cookie.set('token', token, {domain: 'localhost'})
-        cookie.set('name', name, {domain: 'localhost'})
+        cookie.set('token', token)
+        cookie.set('name', name)
         window.location.reload()
       },
 
@@ -271,6 +271,10 @@
         this.dialogAtrr.sending = false;
         smsApi.sendCode(this.userInfo.phone).then(response => {
           this.timeDown();
+          // 测试环境模拟短信会把验证码直接返回，便于联调；真实短信通道 data 为空，不会弹提示
+          if (response && response.data) {
+            this.$message.success('测试环境验证码：' + response.data)
+          }
         }).catch(e => {
           this.$message.error('发送失败，重新发送')
           // 发送失败，回到重新获取验证码界面
@@ -313,11 +317,11 @@
 
       loginMenu(command) {
         if ('/logout' == command) {
-          cookie.set('name', '', {domain: 'localhost'})
-          cookie.set('token', '', {domain: 'localhost'})
+          cookie.set('name', '')
+          cookie.set('token', '')
 
           //跳转页面
-          window.location.href = '/'
+          window.location.href = '/portal'
         } else {
           window.location.href = command
         }
@@ -328,20 +332,49 @@
       },
 
       weixinLogin() {
-        this.dialogAtrr.showLoginType = 'weixin'
+        this.dialogAtrr = {...defaultDialogAtrr, showLoginType: 'weixin'}
+        this.dialogUserFormVisible = true
+        this.renderWxQr()
+      },
 
-        //初始化微信相关参数，调用接口生成微信二维码
-        weixinApi.getLoginParam().then(response => {
-          var obj = new WxLogin({
-            self_redirect: true,
-            id: 'weixinLogin', // 需要显示微信登录二维码的的容器id
-            appid: response.data.appid, // 公众号appid wx*******
-            scope: response.data.scope, // 网页默认即可
-            redirect_uri: response.data.redirectUri, // 授权成功后回调的url
-            state: response.data.state, // 可设置为简单的随机数加session用来校验
-            style: 'black', // 提供"black"、"white"可选。二维码的样式
-            href: '' // 外部css文件url，需要https
+      // 渲染微信登录二维码
+      renderWxQr(retry) {
+        retry = retry || 0
+        this.$nextTick(() => {
+          const container = document.getElementById('weixinLogin')
+          if (!container) {
+            if (retry < 20) {
+              setTimeout(() => this.renderWxQr(retry + 1), 150)
+            }
+            return
+          }
+          container.innerHTML = ''
+          weixinApi.getLoginParam().then(response => {
+            this.createWxLogin(response.data, 0)
+          }).catch(() => {
+            this.$message.error('获取微信登录参数失败，请确认后台服务已启动')
           })
+        })
+      },
+
+      createWxLogin(data, retry) {
+        if (typeof window.WxLogin === 'undefined') {
+          if (retry < 20) {
+            setTimeout(() => this.createWxLogin(data, retry + 1), 200)
+          } else {
+            this.$message.error('微信登录组件加载失败，请检查网络后重试')
+          }
+          return
+        }
+        new window.WxLogin({
+          self_redirect: true,
+          id: 'weixinLogin', // 需要显示微信登录二维码的容器id
+          appid: data.appid, // 网站应用appid
+          scope: data.scope, // 网页默认即可
+          redirect_uri: data.redirectUri, // 授权成功后回调的url
+          state: data.state, // 可设置为简单的随机数加session用来校验
+          style: 'black', // 提供"black"、"white"可选。二维码的样式
+          href: '' // 外部css文件url，需要https
         })
       },
 

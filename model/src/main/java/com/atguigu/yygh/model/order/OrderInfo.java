@@ -19,7 +19,7 @@ import java.util.Date;
  * @author qy
  */
 @Data
-@ApiModel(description = "Order")
+@ApiModel(description = "预约订单")
 @TableName("order_info")
 public class OrderInfo extends BaseEntity {
 	

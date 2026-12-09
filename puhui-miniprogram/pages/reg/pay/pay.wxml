@@ -1,0 +1,54 @@
+<view class="container" wx:if="{{order}}">
+  <view class="head-card">
+    <view class="head-title">{{isOnline ? '在线问诊支付' : '挂号费支付'}}</view>
+    <view class="head-sub">支付成功后{{isOnline ? '自动进入医生会话' : '可在挂号凭证中查看就诊信息'}}</view>
+    <view class="step-bar">
+      <view class="step-item done">1 选号源</view>
+      <view class="step-item active">2 支付</view>
+      <view class="step-item">3 {{isOnline ? '进入问诊' : '挂号完成'}}</view>
+    </view>
+  </view>
+
+  <view class="amount-card">
+    <text class="amount-label">待支付金额</text>
+    <view class="amount-value"><text class="amount-unit">¥</text>{{fee}}</view>
+    <text class="amount-tip">{{isOnline ? '在线图文问诊 · 48 小时内回复' : '门诊挂号费'}}</text>
+  </view>
+
+  <view class="section">
+    <view class="sec-title">
+      <text class="sec-title-text">订单信息</text>
+      <text class="badge {{order.pay_status === 'unpaid' ? 'badge-warn' : ''}}">{{order.status}}</text>
+    </view>
+    <view class="info-row"><text class="info-label">订单号</text><text class="info-value">{{order.order_id}}</text></view>
+    <view class="info-row"><text class="info-label">就诊人</text><text class="info-value">{{order.patient}}</text></view>
+    <view class="info-row"><text class="info-label">科室</text><text class="info-value">{{order.dept}}</text></view>
+    <view class="info-row"><text class="info-label">医生</text><text class="info-value">{{order.doctor}}</text></view>
+    <view class="info-row"><text class="info-label">项目</text><text class="info-value">{{order.label}}</text></view>
+    <view class="info-row"><text class="info-label">下单时间</text><text class="info-value">{{order.time}}</text></view>
+  </view>
+
+  <view class="section">
+    <view class="sec-title"><text class="sec-title-text">支付方式</text></view>
+    <view class="pay-row {{method === 'wechat' ? 'pay-active' : ''}}" data-method="wechat" bindtap="chooseMethod">
+      <view class="pay-icon wx">微</view>
+      <view class="pay-main">
+        <text class="pay-name">微信支付</text>
+        <text class="pay-desc">推荐使用微信支付，安全便捷</text>
+      </view>
+      <view class="pay-radio {{method === 'wechat' ? 'checked' : ''}}">{{method === 'wechat' ? '✓' : ''}}</view>
+    </view>
+    <view class="pay-row {{method === 'balance' ? 'pay-active' : ''}}" data-method="balance" bindtap="chooseMethod">
+      <view class="pay-icon balance">余</view>
+      <view class="pay-main">
+        <text class="pay-name">就诊卡余额</text>
+        <text class="pay-desc">从电子就诊卡预存余额中扣款</text>
+      </view>
+      <view class="pay-radio {{method === 'balance' ? 'checked' : ''}}">{{method === 'balance' ? '✓' : ''}}</view>
+    </view>
+  </view>
+
+  <button class="btn-primary btn-full {{paying ? 'btn-disabled' : ''}}" bindtap="pay">{{paying ? '支付中...' : ('确认支付 ¥' + fee)}}</button>
+  <view class="ghost-link" bindtap="cancelPay">暂不支付，稍后在门诊缴费中支付</view>
+  <view class="ghost-link ghost-danger" bindtap="cancelOrder">取消订单，释放号源</view>
+</view>

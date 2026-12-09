@@ -9,6 +9,7 @@ import com.atguigu.yygh.vo.order.SignInfoVo;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 /**
@@ -21,6 +22,9 @@ public class HospitalSetServiceImpl extends ServiceImpl<HospitalSetMapper, Hospi
 
     @Autowired
     private HospitalSetMapper hospitalSetMapper;
+
+    @Value("${hosp.api-url:}")
+    private String hospApiUrl;
 
     @Override
     public String getSignKey(String hoscode) {
@@ -44,7 +48,7 @@ public class HospitalSetServiceImpl extends ServiceImpl<HospitalSetMapper, Hospi
             throw new YyghException(ResultCodeEnum.HOSPITAL_OPEN);
         }
         SignInfoVo signInfoVo = new SignInfoVo();
-        signInfoVo.setApiUrl(hospitalSet.getApiUrl());
+        signInfoVo.setApiUrl(org.springframework.util.StringUtils.isEmpty(hospApiUrl) ? hospitalSet.getApiUrl() : hospApiUrl);
         signInfoVo.setSignKey(hospitalSet.getSignKey());
         return signInfoVo;
     }

@@ -194,6 +194,10 @@ public class OrderServiceImpl extends
         String createTimeEnd = orderQueryVo.getCreateTimeEnd();
         //对条件值进行非空判断
         QueryWrapper<OrderInfo> wrapper = new QueryWrapper<>();
+        Long userId = orderQueryVo.getUserId();
+        if (!StringUtils.isEmpty(userId)) {
+            wrapper.eq("user_id", userId);
+        }
         if (!StringUtils.isEmpty(name)) {
             wrapper.like("hosname", name);
         }

@@ -24,11 +24,20 @@ public class ConstantPropertiesUtil implements InitializingBean {
     @Value("${yygh.baseUrl}")
     private String yyghBaseUrl;
 
+    @Value("${wx.miniapp.app_id:}")
+    private String miniAppId;
+
+    @Value("${wx.miniapp.app_secret:}")
+    private String miniAppSecret;
+
     public static String WX_OPEN_APP_ID;
     public static String WX_OPEN_APP_SECRET;
     public static String WX_OPEN_REDIRECT_URL;
 
     public static String YYGH_BASE_URL;
+
+    public static String WX_MINIAPP_APP_ID;
+    public static String WX_MINIAPP_APP_SECRET;
 
     @Override
     public void afterPropertiesSet() throws Exception {
@@ -36,5 +45,7 @@ public class ConstantPropertiesUtil implements InitializingBean {
         WX_OPEN_APP_SECRET = appSecret;
         WX_OPEN_REDIRECT_URL = redirectUrl;
         YYGH_BASE_URL = yyghBaseUrl;
+        WX_MINIAPP_APP_ID = miniAppId;
+        WX_MINIAPP_APP_SECRET = miniAppSecret;
     }
 }

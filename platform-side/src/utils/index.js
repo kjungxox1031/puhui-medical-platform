@@ -72,3 +72,12 @@ export function formatTime(time, option) {
 export function isExternal(path) {
   return /^(https?:|mailto:|tel:)/.test(path)
 }
+
+export function maskPhone(phone) {
+  const value = String(phone == null ? '' : phone).trim()
+  if (!value) return ''
+  if (value.indexOf('*') >= 0) return value
+  if (value.length <= 4) return value
+  if (value.length <= 7) return value.slice(0, 2) + '*'.repeat(value.length - 3) + value.slice(-1)
+  return value.slice(0, 3) + '*'.repeat(value.length - 7) + value.slice(-4)
+}

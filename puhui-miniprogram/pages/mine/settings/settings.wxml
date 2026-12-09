@@ -1,0 +1,28 @@
+<view class="page">
+  <view class="group">
+    <view class="row">
+      <text class="label">登录方式</text>
+      <text class="value">{{accountText}}</text>
+    </view>
+    <view class="row">
+      <text class="label">绑定手机号</text>
+      <text class="value">{{phoneText}}</text>
+    </view>
+    <view class="row last">
+      <text class="label">已绑定就诊卡</text>
+      <text class="value">{{cardCount}} 张</text>
+    </view>
+  </view>
+
+  <view class="group">
+    <view class="row last" bindtap="goManage">
+      <text class="label">就诊人管理</text>
+      <text class="arrow">›</text>
+    </view>
+  </view>
+
+  <view class="logout" wx:if="{{logged}}" bindtap="logout">退出登录</view>
+  <view class="login-btn" wx:else bindtap="goLogin">立即登录</view>
+
+  <view class="tips">退出登录后可随时重新授权微信或手机号登录，就诊卡与历史订单不会丢失。</view>
+</view>

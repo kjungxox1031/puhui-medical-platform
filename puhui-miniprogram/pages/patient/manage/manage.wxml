@@ -1,0 +1,48 @@
+<view class="container">
+  <view class="head-card">
+    <view class="head-row">
+      <text class="head-title">就诊人管理</text>
+      <view class="tag-btn" bindtap="goBack">‹ 返回</view>
+    </view>
+    <view class="head-sub">登录账号：{{accountText}}</view>
+    <view class="head-sub">当前就诊人：{{currentName}}</view>
+    <view class="head-sub">本页仅展示当前账号下的就诊卡（{{cards.length}} 张）</view>
+  </view>
+
+  <view class="patient-card {{item.isDefault ? 'selected' : ''}}" wx:for="{{cards}}" wx:key="cardNo" data-cardno="{{item.cardNo}}" bindtap="openCard">
+    <view class="card-head">
+      <view class="card-avatar">{{item.avatarChar}}</view>
+      <view class="card-main">
+        <view class="card-name-row">
+          <text class="card-name">{{item.name}}</text>
+          <text class="card-badge {{item.verified ? 'b-ok' : 'b-none'}}">{{item.verified ? '已实名' : '未实名'}}</text>
+          <text class="card-default" wx:if="{{item.isDefault}}">默认</text>
+        </view>
+        <view class="card-row">
+          <text class="card-label">登记号</text>
+          <text class="card-value">{{item.cardNo}}</text>
+        </view>
+        <view class="card-row">
+          <text class="card-label">{{item.idType}}</text>
+          <text class="card-value">{{item.maskedIdCard}}</text>
+        </view>
+        <view class="card-row">
+          <text class="card-label">联系电话</text>
+          <text class="card-value">{{item.phoneText}}</text>
+        </view>
+      </view>
+      <text class="card-arrow">›</text>
+    </view>
+  </view>
+
+  <view class="empty-tip" wx:if="{{!cards.length}}">暂无就诊卡，请点击下方按钮绑定就诊卡</view>
+
+  <view class="add-btn" bindtap="addCard">添加就诊人（绑定就诊卡）</view>
+
+  <view class="tips">
+    <view class="tips-title">温馨提示</view>
+    <view class="tips-text">1. 您最多可绑定 5 张就诊卡。</view>
+    <view class="tips-text">2. 姓名、证件类型、证件号码、出生日期、民族提交后不可修改。</view>
+    <view class="tips-text">3. 关系、婚姻状态、联系电话、职业、所在地区、详细地址、工作单位可随时修改。</view>
+  </view>
+</view>

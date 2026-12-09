@@ -77,4 +77,8 @@ public class Result<T> {
         this.setCode(code);
         return this;
     }
+
+    public Integer getStatus() {
+        return this.code;
+    }
 }

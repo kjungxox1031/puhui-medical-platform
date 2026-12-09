@@ -67,18 +67,23 @@
       <el-table-column prop="sort" label="排序" width="80" align="center"/>
       <el-table-column label="状态" width="100" align="center">
         <template slot-scope="scope">
-          <el-switch
-            v-model="scope.row.status"
-            :active-value="1"
-            :inactive-value="0"
-            @change="changeStatus(scope.row)"/>
+          <el-tag :type="scope.row.status === 1 ? 'success' : 'danger'" size="mini">
+            {{ scope.row.status === 1 ? '启用' : '停用' }}
+          </el-tag>
         </template>
       </el-table-column>
       <el-table-column prop="updateTime" label="更新时间" width="170"/>
 
-      <el-table-column label="操作" width="160" align="center">
+      <el-table-column label="操作" width="230" align="center">
         <template slot-scope="scope">
           <el-button type="primary" size="mini" @click="handleEdit(scope.row)">编辑</el-button>
+          <el-button
+            v-if="canEditStatus"
+            :type="scope.row.status === 1 ? 'warning' : 'success'"
+            size="mini"
+            @click="changeStatus(scope.row)">
+            {{ scope.row.status === 1 ? '停用' : '启用' }}
+          </el-button>
           <el-button type="danger" size="mini" @click="handleRemove(scope.row)">删除</el-button>
         </template>
       </el-table-column>
@@ -148,7 +153,14 @@
           <el-input-number v-model="doctor.sort" :min="0" :max="9999"/>
         </el-form-item>
         <el-form-item label="状态">
-          <el-switch v-model="doctor.status" :active-value="1" :inactive-value="0"/>
+          <el-switch
+            v-model="doctor.status"
+            :active-value="1"
+            :inactive-value="0"
+            active-text="启用（患者可挂号）"
+            inactive-text="停用（不出诊、不可挂号）"
+            active-color="#13ce66"
+            inactive-color="#ff4949"/>
         </el-form-item>
       </el-form>
       <span slot="footer">
@@ -163,6 +175,7 @@
 import doctorApi from '@/api/doctor'
 import departmentApi from '@/api/department'
 import hospApi from '@/api/hosp'
+import { hasStatusPermission } from '@/utils/permission'
 
 export default {
   data() {
@@ -181,6 +194,12 @@ export default {
       doctor: { status: 1, sort: 0, amount: 0 },
       formDeptList: [],
       titleList: ['主任医师', '副主任医师', '主治医师', '住院医师', '主任药师', '主任技师']
+    }
+  },
+
+  computed: {
+    canEditStatus() {
+      return hasStatusPermission()
     }
   },
 
@@ -290,13 +309,25 @@ export default {
       })
     },
 
-    // 修改医生状态
+    // 修改医生状态（二次确认）
     changeStatus(row) {
-      doctorApi.updateStatus(row.id, row.status).then(() => {
-        this.$message.success('状态修改成功')
-      }).catch(() => {
-        row.status = row.status === 1 ? 0 : 1
-      })
+      const targetStatus = row.status === 1 ? 0 : 1
+      const actionText = targetStatus === 1 ? '启用' : '停用'
+      const tip = targetStatus === 1
+        ? '启用后该医生将恢复出诊，可正常挂号。'
+        : '停用后该医生将不再出诊，且不可被挂号。'
+      this.$confirm(`确认${actionText}医生【${row.docname}】吗？${tip}`, '操作确认', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(() => {
+        return doctorApi.updateStatus(row.id, targetStatus).then(() => {
+          this.$message.success('医生【' + row.docname + '】已' + actionText)
+          this.fetchData(this.page)
+        }).catch(() => {
+          this.$message.error('状态修改失败，请稍后重试')
+        })
+      }).catch(() => {})
     },
 
     // 删除医生

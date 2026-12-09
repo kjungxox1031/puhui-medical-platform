@@ -2,10 +2,11 @@ import axios from 'axios'
 import {MessageBox, Message} from 'element-ui'
 import cookie from 'js-cookie'
 
-// 创建axios实例
+// 创建axios实例
+// baseURL 留空表示同源：请求 /api/xxx 由 Nginx 反代到网关
 const service = axios.create({
-  baseURL: 'http://localhost:8080',
-  timeout: 15000 // 请求超时时间
+  baseURL: '',
+  timeout: 15000 // 请求超时时间
 })
 // http request 拦截器
 service.interceptors.request.use(

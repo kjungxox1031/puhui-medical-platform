@@ -1,4 +1,4 @@
-<img style="width: 50px" width="50" height="50" src="~assets/images/logo.png"><template>
+<template>
   <div class="hos-home">
     <div class="nav-sticky">
       <HospitalNav :hospital="hospital" :hoscode="hoscode" active="booking"/>
@@ -21,8 +21,7 @@
           </div>
         </div>
         <div class="home-banner-right">
-          <div class="banner-action primary" @click="switchTab('navigation')">医院导航</div>
-          <div class="banner-action" @click="goDepartment">科室导航</div>
+          <div class="banner-action" @click="goSite">返回主站</div>
         </div>
       </div>
     </div>
@@ -49,7 +48,7 @@
             </div>
             <div class="booking-item">
               <div class="booking-label">放号时间</div>
-              <div class="booking-value">{{ bookingRule.releaseTime || '以医院公告为准' }}</div>
+              <div class="booking-value">{{ bookingRule.releaseTime === '00:00' ? '24小时' : (bookingRule.releaseTime || '以医院公告为准') }}</div>
             </div>
             <div class="booking-item">
               <div class="booking-label">停挂时间</div>
@@ -58,7 +57,7 @@
             <div class="booking-item">
               <div class="booking-label">退号时间</div>
               <div class="booking-value">
-                <span v-if="bookingRule.quitDay == -1">就诊前一工作日 {{ bookingRule.quitTime }} 前取消</span>
+                <span v-if="bookingRule.quitDay == -1">就诊前一天 {{ bookingRule.quitTime }} 前取消</span>
                 <span v-else-if="bookingRule.quitDay == 0">就诊当天 {{ bookingRule.quitTime }} 前取消</span>
                 <span v-else>以医院公告为准</span>
               </div>
@@ -105,7 +104,7 @@
                 </div>
                 <div class="way-qr">
                   <div class="way-qr-box">
-                    <img :src="qrImg" class="way-qr-img" alt="公众号二维码" @error="qrImgError">
+                    <img :src="qrImg" class="way-qr-img" alt="公众号二维码">
                   </div>
                   <div class="way-qr-caption">微信扫一扫 · 关注公众号预约</div>
                 </div>
@@ -254,7 +253,7 @@
               <p class="guide-p">诊间预约：当次就诊结束后医生诊间预约下次就诊，预约后可通过自助机（支持社保卡）或窗口缴费取号。</p>
               <p class="guide-p">微信预约：扫描下方二维码，关注医院微信公众号即可预约挂号，微信挂号成功后无需取号，根据预约时段至少提前 15 分钟到院签到，按挂号顺序排队候诊。</p>
               <div class="guide-qr">
-                <img :src="qrImg" class="guide-qr-img" alt="公众号二维码" @error="qrImgError">
+                <img :src="qrImg" class="guide-qr-img" alt="公众号二维码">
                 <div class="guide-qr-caption">微信扫一扫 · 关注公众号预约</div>
               </div>
               <p class="guide-p">现场预约：持身份证或社保卡到门诊大厅挂号收费窗口，到挂号/收费窗口预约。</p>
@@ -350,7 +349,7 @@
                 <li>在同一自然季度，同一就诊人，可以预约最多 24 个号源。</li>
               </ul>
               <div class="guide-h4">三、取消预约</div>
-              <p class="guide-p">已完成预约的号源，如需办理退号，请至少在就诊前一工作日 {{ quitTime }} 前通过网站、微信公众号等预约渠道进行取消预约。</p>
+              <p class="guide-p">已完成预约的号源，如需办理退号，请至少在就诊前一天 {{ quitTime }} 前通过网站、微信公众号等预约渠道进行取消预约。</p>
               <div class="guide-h4">四、爽约处理</div>
               <p class="guide-p">如预约成功后患者未能按时就诊且不办理取消预约号视为爽约，同一患者在自然年内爽约规则如下：</p>
               <ul class="guide-list">
@@ -860,8 +859,18 @@
       },
 
       openMap() {
-        const address = this.hospital.address || this.hospital.hosname || ''
-        window.open('https://map.baidu.com/search/' + encodeURIComponent(address), '_blank')
+        const hosname = this.hospital.hosname || ''
+        const address = this.hospital.address || ''
+        const lng = this.hospital.longitude
+        const lat = this.hospital.latitude
+        let url
+        if (lng && lat) {
+          url = 'https://map.baidu.com/search/' + encodeURIComponent(hosname || address) +
+            '/@' + lng + ',' + lat + ',17z'
+        } else {
+          url = 'https://map.baidu.com/search/' + encodeURIComponent((hosname + ' ' + address).trim())
+        }
+        window.open(url, '_blank')
       },
 
       parseBuilding(address) {
@@ -910,6 +919,10 @@
         window.scrollTo({top: 0, behavior: 'smooth'})
       },
 
+      goSite() {
+        window.location.href = '/portal'
+      },
+
       goDepartment() {
         window.location.href = '/department/' + this.hoscode
       },
@@ -918,12 +931,6 @@
         const el = document.querySelector('.dept-section')
         if (el) {
           el.scrollIntoView({behavior: 'smooth'})
-        }
-      },
-
-      qrImgError() {
-        if (this.qrImg !== '/qrcode.svg') {
-          this.qrImg = '/qrcode.svg'
         }
       },
 

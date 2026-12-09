@@ -1,0 +1,46 @@
+page {
+  background: #f4f5f7;
+}
+
+.container {
+  padding: 24rpx;
+}
+
+.detail-card {
+  background: #fff;
+  border-radius: 12rpx;
+  padding: 28rpx;
+}
+
+.detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.detail-tag {
+  font-size: 22rpx;
+  color: #0f766e;
+  background: #f0fdfa;
+  padding: 4rpx 14rpx;
+  border-radius: 20rpx;
+}
+
+.detail-time {
+  font-size: 22rpx;
+  color: #b9c0c8;
+}
+
+.detail-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-top: 20rpx;
+}
+
+.detail-desc {
+  font-size: 27rpx;
+  color: #333;
+  line-height: 1.75;
+  margin-top: 18rpx;
+}

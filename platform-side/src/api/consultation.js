@@ -37,6 +37,22 @@ export default {
     })
   },
 
+  // 接诊
+  accept(id) {
+    return request({
+      url: `/admin/hosp/consultation/accept/${id}`,
+      method: 'get'
+    })
+  },
+
+  // 待接诊数量
+  pendingCount() {
+    return request({
+      url: `/admin/hosp/consultation/pendingCount`,
+      method: 'get'
+    })
+  },
+
   // 完成问诊
   complete(id) {
     return request({

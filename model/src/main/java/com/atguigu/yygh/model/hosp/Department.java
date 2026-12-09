@@ -20,7 +20,7 @@ import java.util.List;
  * @author qy
  */
 @Data
-@ApiModel(description = "Department")
+@ApiModel(description = "科室信息")
 @Document("Department")
 public class Department extends BaseMongoEntity {
 	

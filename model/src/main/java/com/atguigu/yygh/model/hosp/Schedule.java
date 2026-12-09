@@ -22,7 +22,7 @@ import java.util.Date;
  * @author qy
  */
 @Data
-@ApiModel(description = "Schedule")
+@ApiModel(description = "排班")
 @Document("Schedule")
 public class Schedule extends BaseMongoEntity {
 	
@@ -69,4 +69,3 @@ public class Schedule extends BaseMongoEntity {
 	private String hosScheduleId;
 
 }
-
