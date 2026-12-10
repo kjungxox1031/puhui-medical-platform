@@ -60,6 +60,8 @@ public class UserInfoServiceImpl extends
         if (!code.equals(mobleCode)) {
             throw new YyghException(ResultCodeEnum.CODE_ERROR);
         }
+        //验证码一次性使用，校验通过后立即删除，防止同一验证码被重放
+        redisTemplate.delete(phone);
         //绑定手机号码
         UserInfo userInfo = null;
         if (!StringUtils.isEmpty(loginVo.getOpenid())) {

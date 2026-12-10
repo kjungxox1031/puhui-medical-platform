@@ -42,7 +42,7 @@
     </div>
     <!-- 登录弹出层 -->
     <el-dialog :visible.sync="dialogUserFormVisible" style="text-align: left;" top="50px" :append-to-body="true"
-               width="960px" @close="closeDialog()">
+               custom-class="legacy-app" width="960px" @close="closeDialog()">
       <div class="container">
 
         <!-- 手机登录 #start -->
@@ -252,7 +252,7 @@
 
       // 获取验证码
       getCodeFun() {
-        if (!(/^1[34578]\d{9}$/.test(this.userInfo.phone))) {
+        if (!(/^1[3-9]\d{9}$/.test(this.userInfo.phone))) {
           this.$message.error('手机号码不正确')
           return;
         }
@@ -277,8 +277,8 @@
           }
         }).catch(e => {
           this.$message.error('发送失败，重新发送')
-          // 发送失败，回到重新获取验证码界面
-          this.showLogin()
+          // 发送失败，回到重新获取验证码界面，保留已输入的手机号
+          this.dialogAtrr = {...defaultDialogAtrr, inputValue: this.userInfo.phone}
         })
       },
 
