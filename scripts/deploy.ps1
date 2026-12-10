@@ -63,8 +63,25 @@ if ($needStart.Count -gt 0) {
         Write-Output "基础设施启动失败：$($stillDown -join ', ')，已中止部署"
         exit 1
     }
-    Start-Sleep -Seconds 40
-    Step '基础设施已启动'
+    Start-Sleep -Seconds 5
+    Step '等待基础设施就绪（Nacos 可响应、MySQL 可连接）'
+    $infraDeadline = (Get-Date).AddSeconds(180)
+    $infraReady = $false
+    while ((Get-Date) -lt $infraDeadline) {
+        $nacosOk = $false
+        try {
+            $resp = Invoke-WebRequest -Uri 'http://localhost:8848/nacos/v1/ns/service/list?pageNo=1&pageSize=1' -UseBasicParsing -TimeoutSec 5
+            $nacosOk = ($resp.StatusCode -eq 200)
+        } catch { }
+        $mysqlOk = ((docker exec puhui-mysql mysql -uroot -p123456 -e "select 1" 2>&1 | Out-String) -match '1')
+        if ($nacosOk -and $mysqlOk) { $infraReady = $true; break }
+        Start-Sleep -Seconds 5
+    }
+    if (-not $infraReady) {
+        Write-Output '基础设施未在预期时间内就绪（Nacos/MySQL），已中止部署'
+        exit 1
+    }
+    Step '基础设施已就绪'
 }
 
 if ($env:GHCR_TOKEN) {
